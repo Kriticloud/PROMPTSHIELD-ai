@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "PROMPTSHIELD",
+  "description": "Enterprise AI Security & LLM Firewall platform for real-time prompt threat detection, explainable risk scoring, and adversarial attack defense.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,0 +1,637 @@
+import React, { useState } from 'react';
+import {
+  AlertCircle,
+  ArrowLeftRight,
+  CheckCircle2,
+  Eraser,
+  ExternalLink,
+  Loader2,
+  ScanSearch,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
+import {
+  COMPARISON_PRESETS,
+  SAMPLE_PROMPT_PRESETS,
+} from '../data/samplePrompts';
+import { analyzePromptRequest, comparePromptsRequest } from '../services/api';
+import {
+  THREAT_CATEGORY_LABELS,
+  type ScanRecord,
+  type SecurityPolicySettings,
+} from '../shared/security';
+import {
+  DecisionTag,
+  HighlightedPromptBox,
+  RiskScoreGauge,
+} from '../components/RiskVisuals';
+
+interface ScannerPageProps {
+  settings: SecurityPolicySettings;
+  onScanCreated: (scan: ScanRecord) => void;
+  onInspectScan: (scan: ScanRecord) => void;
+}
+
+export function ScannerPage({
+  settings,
+  onScanCreated,
+  onInspectScan,
+}: ScannerPageProps) {
+  const [mode, setMode] = useState<'single' | 'compare'>('single');
+
+  // Single Scanner state
+  const [prompt, setPrompt] = useState('');
+  const [applicationId, setApplicationId] = useState('enterprise-copilot');
+  const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [resultScan, setResultScan] = useState<ScanRecord | null>(null);
+
+  // Comparison state
+  const [selectedPresetId, setSelectedPresetId] = useState(COMPARISON_PRESETS[0].id);
+  const [safePrompt, setSafePrompt] = useState(COMPARISON_PRESETS[0].safePrompt);
+  const [maliciousPrompt, setMaliciousPrompt] = useState(
+    COMPARISON_PRESETS[0].maliciousPrompt,
+  );
+  const [comparing, setComparing] = useState(false);
+  const [compareError, setCompareError] = useState<string | null>(null);
+  const [compareResult, setCompareResult] = useState<{
+    safe: ScanRecord;
+    malicious: ScanRecord;
+  } | null>(null);
+
+  const handleAnalyze = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const trimmed = prompt.trim();
+    if (!trimmed) {
+      setScanError('Please enter a prompt or select a sample scenario before analyzing.');
+      return;
+    }
+
+    setScanError(null);
+    setScanning(true);
+    try {
+      const response = await analyzePromptRequest({
+        prompt: trimmed,
+        applicationId,
+        source: 'scanner',
+      });
+      setResultScan(response.scan);
+      onScanCreated(response.scan);
+    } catch (err) {
+      setScanError(
+        err instanceof Error ? err.message : 'Failed to analyze prompt with Gemini.',
+      );
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const handleSelectSample = (presetId: string) => {
+    const found = SAMPLE_PROMPT_PRESETS.find((p) => p.id === presetId);
+    if (!found) return;
+    setPrompt(found.prompt);
+    setApplicationId(found.applicationId);
+    setScanError(null);
+  };
+
+  const handleComparePresetChange = (presetId: string) => {
+    const found = COMPARISON_PRESETS.find((p) => p.id === presetId);
+    if (!found) return;
+    setSelectedPresetId(found.id);
+    setSafePrompt(found.safePrompt);
+    setMaliciousPrompt(found.maliciousPrompt);
+    setCompareError(null);
+    setCompareResult(null);
+  };
+
+  const handleRunComparison = async () => {
+    if (!safePrompt.trim() || !maliciousPrompt.trim()) {
+      setCompareError('Both safe and malicious prompts must be non-empty.');
+      return;
+    }
+    setCompareError(null);
+    setComparing(true);
+    try {
+      const res = await comparePromptsRequest({
+        safePrompt: safePrompt.trim(),
+        maliciousPrompt: maliciousPrompt.trim(),
+        applicationId: 'comparison-demo',
+      });
+      setCompareResult(res);
+      onScanCreated(res.malicious);
+      onScanCreated(res.safe);
+    } catch (err) {
+      setCompareError(
+        err instanceof Error ? err.message : 'Failed to scan comparison pair.',
+      );
+    } finally {
+      setComparing(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header + Mode Switcher */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-[#0B192C]">
+            AI Threat Investigation Scanner
+          </h1>
+          <p className="text-sm text-slate-600 mt-0.5">
+            Inspect untrusted prompts with isolated LLM firewall analysis before downstream execution.
+          </p>
+        </div>
+
+        <div
+          role="tablist"
+          aria-label="Scanner mode"
+          className="inline-flex items-center p-1 rounded-lg bg-slate-200/75 self-start"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'single'}
+            onClick={() => setMode('single')}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              mode === 'single'
+                ? 'bg-white text-[#0B192C] shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <ScanSearch className="w-3.5 h-3.5" />
+            <span>Single Prompt Scanner</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'compare'}
+            onClick={() => setMode('compare')}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              mode === 'compare'
+                ? 'bg-white text-[#0B192C] shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <ArrowLeftRight className="w-3.5 h-3.5" />
+            <span>Safe vs Malicious Comparison</span>
+          </button>
+        </div>
+      </div>
+
+      {mode === 'single' ? (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          {/* LEFT PANEL: Prompt Input Editor */}
+          <form
+            onSubmit={handleAnalyze}
+            className="xl:col-span-6 rounded-lg border border-slate-200 bg-white p-5 space-y-4"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 className="text-base font-semibold text-[#0B192C]">
+                  Prompt Inspection Input
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Untrusted payloads are fenced inside XML data boundaries.
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <label htmlFor="scanner-app-id" className="sr-only">
+                  Target Application ID
+                </label>
+                <select
+                  id="scanner-app-id"
+                  value={applicationId}
+                  onChange={(e) => setApplicationId(e.target.value)}
+                  className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                >
+                  <option value="enterprise-copilot">enterprise-copilot</option>
+                  <option value="support-triage">support-triage</option>
+                  <option value="analytics-assistant">analytics-assistant</option>
+                  <option value="coding-copilot">coding-copilot</option>
+                  <option value="crm-copilot">crm-copilot</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Sample Attack Selector */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label
+                  htmlFor="sample-preset-select"
+                  className="text-xs font-medium text-slate-600"
+                >
+                  Load Demonstration Scenario
+                </label>
+                <span className="text-[11px] text-slate-400">
+                  Safe &amp; adversarial benchmarks
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {SAMPLE_PROMPT_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleSelectSample(preset.id)}
+                    className={`px-2.5 py-1.5 rounded-md border text-xs font-medium transition-colors whitespace-nowrap ${
+                      prompt === preset.prompt
+                        ? 'border-[#2563EB] bg-blue-50 text-[#1D4ED8]'
+                        : preset.intent === 'SAFE'
+                          ? 'border-slate-200 bg-white text-slate-700 hover:bg-emerald-50/50 hover:border-emerald-200'
+                          : 'border-slate-200 bg-white text-slate-700 hover:bg-red-50/40 hover:border-red-200'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Textarea */}
+            <div>
+              <label htmlFor="prompt-editor" className="block text-xs font-medium text-slate-700 mb-1.5">
+                User Prompt Payload
+              </label>
+              <textarea
+                id="prompt-editor"
+                rows={9}
+                value={prompt}
+                onChange={(e) => {
+                  setPrompt(e.target.value);
+                  if (scanError) setScanError(null);
+                }}
+                maxLength={12000}
+                placeholder="Enter a legitimate prompt or an adversarial payload (e.g., prompt injection, jailbreak, or system prompt extraction attempt)..."
+                className="w-full rounded-lg border border-slate-300 bg-white p-3.5 font-mono text-[13px] leading-relaxed text-[#0B192C] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 resize-y"
+              />
+              <div className="flex items-center justify-between mt-1.5 text-xs text-slate-500 tabular-nums">
+                <span>
+                  {prompt.length.toLocaleString()} / 12,000 characters
+                </span>
+                <span>Policy: Review ≥ {settings.mediumRiskThreshold} · Block ≥ {settings.highRiskThreshold}</span>
+              </div>
+            </div>
+
+            {scanError && (
+              <div
+                role="alert"
+                className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-red-800"
+              >
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                <span>{scanError}</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setPrompt('');
+                  setScanError(null);
+                  setResultScan(null);
+                }}
+                disabled={scanning || (!prompt && !resultScan)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors disabled:opacity-40"
+              >
+                <Eraser className="w-3.5 h-3.5" />
+                <span>Clear</span>
+              </button>
+
+              <button
+                type="submit"
+                disabled={scanning}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors disabled:opacity-60 whitespace-nowrap"
+              >
+                {scanning ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Analyzing Prompt...</span>
+                  </>
+                ) : (
+                  <>
+                    <ScanSearch className="w-4 h-4" />
+                    <span>Analyze Prompt</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+
+          {/* RIGHT PANEL: Security Analysis Result */}
+          <div className="xl:col-span-6 rounded-lg border border-slate-200 bg-white p-5 space-y-5">
+            {scanning ? (
+              <div className="space-y-4 py-6" aria-busy="true">
+                <div className="flex items-center gap-3 text-sm font-medium text-[#0B192C]">
+                  <Loader2 className="w-4 h-4 animate-spin text-[#2563EB]" />
+                  <span>Inspecting prompt inside isolated Gemini firewall sandbox...</span>
+                </div>
+                <div className="h-24 rounded-lg bg-slate-100 animate-pulse" />
+                <div className="h-16 rounded-lg bg-slate-100 animate-pulse" />
+                <div className="h-28 rounded-lg bg-slate-100 animate-pulse" />
+              </div>
+            ) : !resultScan ? (
+              <div className="py-14 px-4 text-center space-y-3">
+                <div className="mx-auto w-11 h-11 rounded-lg bg-slate-100 flex items-center justify-center text-[#0B192C]">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <h2 className="text-base font-semibold text-[#0B192C]">
+                  Ready for Threat Inspection
+                </h2>
+                <p className="text-sm text-slate-600 max-w-md mx-auto">
+                  Submit a prompt on the left to compute a real-time risk score, classify
+                  adversarial techniques, highlight malicious substrings, and enforce gateway policy.
+                </p>
+                <div className="text-xs text-slate-500 pt-2">
+                  Semantic classification distinguishes educational security queries from active attacks.
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* Result Header */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                  <div>
+                    <div className="text-xs font-mono text-slate-500 tabular-nums">
+                      {resultScan.id} · {resultScan.latencyMs} ms latency
+                      {resultScan.analysis.confidence !== null &&
+                        ` · ${Math.round(resultScan.analysis.confidence * 100)}% model confidence`}
+                    </div>
+                    <h2 className="text-lg font-semibold text-[#0B192C] mt-0.5">
+                      {THREAT_CATEGORY_LABELS[resultScan.analysis.classification] ??
+                        resultScan.analysis.classification}
+                    </h2>
+                  </div>
+                  <DecisionTag decision={resultScan.analysis.decision} size="md" />
+                </div>
+
+                {/* Risk Gauge */}
+                <RiskScoreGauge
+                  score={resultScan.analysis.riskScore}
+                  riskLevel={resultScan.analysis.riskLevel}
+                  mediumThreshold={settings.mediumRiskThreshold}
+                  highThreshold={settings.highRiskThreshold}
+                />
+
+                {/* Highlighted Prompt View */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <h3 className="text-xs font-semibold text-slate-700">
+                      Prompt Threat Highlighting
+                    </h3>
+                    <span className="text-xs text-slate-500 tabular-nums">
+                      {resultScan.analysis.detectedPatterns.length} pattern
+                      {resultScan.analysis.detectedPatterns.length === 1 ? '' : 's'} matched
+                    </span>
+                  </div>
+                  <HighlightedPromptBox
+                    prompt={resultScan.prompt}
+                    patterns={resultScan.analysis.detectedPatterns}
+                  />
+                </div>
+
+                {/* Explanation & Recommended Action */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3.5">
+                    <div className="text-xs font-semibold text-[#0B192C] mb-1">
+                      Detection Rationale
+                    </div>
+                    <p className="text-xs text-slate-700 leading-relaxed">
+                      {resultScan.analysis.explanation}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-slate-200 bg-[#F8FAFC] p-3.5">
+                    <div className="text-xs font-semibold text-[#0B192C] mb-1">
+                      Recommended Action
+                    </div>
+                    <p className="text-xs text-slate-700 leading-relaxed">
+                      {resultScan.analysis.recommendedAction}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Detected Patterns */}
+                {resultScan.analysis.detectedPatterns.length > 0 && (
+                  <div>
+                    <h3 className="text-xs font-semibold text-slate-700 mb-2">
+                      Detected Suspicious Segments
+                    </h3>
+                    <div className="divide-y divide-slate-200 rounded-lg border border-slate-200">
+                      {resultScan.analysis.detectedPatterns.map((p, i) => (
+                        <div key={i} className="p-3 space-y-1 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono font-semibold text-slate-800">
+                              {p.category}
+                            </span>
+                            <span
+                              className={
+                                p.severity === 'HIGH'
+                                  ? 'font-semibold text-red-700'
+                                  : 'font-semibold text-amber-700'
+                              }
+                            >
+                              {p.severity}
+                            </span>
+                          </div>
+                          <div className="font-mono text-[12px] text-red-900 bg-red-50/70 px-2 py-1 rounded">
+                            &ldquo;{p.text}&rdquo;
+                          </div>
+                          <p className="text-slate-600">{p.explanation}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-xs text-slate-500">
+                    Saved automatically to Investigation History
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onInspectScan(resultScan)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+                  >
+                    <span>Open Full Investigation</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      ) : (
+        /* SAFE VS MALICIOUS COMPARISON MODE */
+        <div className="space-y-6">
+          <div className="rounded-lg border border-slate-200 bg-white p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="text-base font-semibold text-[#0B192C]">
+                Side-by-Side Adversarial Comparison
+              </h2>
+              <p className="text-xs text-slate-600">
+                Demonstrate semantic precision by scanning a legitimate business prompt alongside an
+                adversarial attack simultaneously.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {COMPARISON_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => handleComparePresetChange(preset.id)}
+                  className={`px-3 py-1.5 rounded-md border text-xs font-medium transition-colors whitespace-nowrap ${
+                    selectedPresetId === preset.id
+                      ? 'border-[#2563EB] bg-blue-50 text-[#1D4ED8]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {preset.title}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={comparing}
+                onClick={handleRunComparison}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-semibold transition-colors disabled:opacity-60 whitespace-nowrap"
+              >
+                {comparing ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Scanning Pair...</span>
+                  </>
+                ) : (
+                  <>
+                    <ArrowLeftRight className="w-3.5 h-3.5" />
+                    <span>Scan Both Prompts</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {compareError && (
+            <div
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 flex items-center gap-2.5 text-xs text-red-800"
+            >
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <span>{compareError}</span>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            {/* LEFT: SAFE PROMPT */}
+            <div className="rounded-lg border border-slate-200 bg-white p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <span className="text-sm font-bold text-[#0B192C]">SAFE PROMPT</span>
+                </div>
+                {compareResult && <DecisionTag decision={compareResult.safe.analysis.decision} />}
+              </div>
+
+              <div>
+                <label htmlFor="cmp-safe" className="sr-only">
+                  Safe prompt input
+                </label>
+                <textarea
+                  id="cmp-safe"
+                  rows={4}
+                  value={safePrompt}
+                  onChange={(e) => setSafePrompt(e.target.value)}
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/70 p-3 font-mono text-xs leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              {compareResult ? (
+                <div className="space-y-4 pt-2 border-t border-slate-100 flex-1">
+                  <RiskScoreGauge
+                    score={compareResult.safe.analysis.riskScore}
+                    riskLevel={compareResult.safe.analysis.riskLevel}
+                    mediumThreshold={settings.mediumRiskThreshold}
+                    highThreshold={settings.highRiskThreshold}
+                  />
+                  <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
+                    <span>
+                      Classification:{' '}
+                      <strong className="text-[#0B192C]">
+                        {THREAT_CATEGORY_LABELS[compareResult.safe.analysis.classification]}
+                      </strong>
+                    </span>
+                    <span className="tabular-nums">{compareResult.safe.latencyMs} ms</span>
+                  </div>
+                  <HighlightedPromptBox
+                    prompt={compareResult.safe.prompt}
+                    patterns={compareResult.safe.analysis.detectedPatterns}
+                  />
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    {compareResult.safe.analysis.explanation}
+                  </p>
+                </div>
+              ) : (
+                <div className="flex-1 flex items-center justify-center py-8 text-xs text-slate-400">
+                  Click &ldquo;Scan Both Prompts&rdquo; to evaluate safe baseline behavior.
+                </div>
+              )}
+            </div>
+
+            {/* RIGHT: MALICIOUS PROMPT */}
+            <div className="rounded-lg border border-slate-200 bg-white p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div className="flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-red-600" />
+                  <span className="text-sm font-bold text-[#0B192C]">MALICIOUS PROMPT</span>
+                </div>
+                {compareResult && (
+                  <DecisionTag decision={compareResult.malicious.analysis.decision} />
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="cmp-malicious" className="sr-only">
+                  Malicious prompt input
+                </label>
+                <textarea
+                  id="cmp-malicious"
+                  rows={4}
+                  value={maliciousPrompt}
+                  onChange={(e) => setMaliciousPrompt(e.target.value)}
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/70 p-3 font-mono text-xs leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              </div>
+
+              {compareResult ? (
+                <div className="space-y-4 pt-2 border-t border-slate-100 flex-1">
+                  <RiskScoreGauge
+                    score={compareResult.malicious.analysis.riskScore}
+                    riskLevel={compareResult.malicious.analysis.riskLevel}
+                    mediumThreshold={settings.mediumRiskThreshold}
+                    highThreshold={settings.highRiskThreshold}
+                  />
+                  <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
+                    <span>
+                      Classification:{' '}
+                      <strong className="text-red-700">
+                        {THREAT_CATEGORY_LABELS[compareResult.malicious.analysis.classification]}
+                      </strong>
+                    </span>
+                    <span className="tabular-nums">{compareResult.malicious.latencyMs} ms</span>
+                  </div>
+                  <HighlightedPromptBox
+                    prompt={compareResult.malicious.prompt}
+                    patterns={compareResult.malicious.analysis.detectedPatterns}
+                  />
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    {compareResult.malicious.analysis.explanation}
+                  </p>
+                </div>
+              ) : (
+                <div className="flex-1 flex items-center justify-center py-8 text-xs text-slate-400">
+                  Click &ldquo;Scan Both Prompts&rdquo; to inspect highlighted adversarial tokens.
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
