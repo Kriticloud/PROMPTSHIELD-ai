@@ -11,7 +11,7 @@ import {
   queryInvestigations,
 } from './server/analyticsService.ts';
 import { recordAuditEvent } from './server/auditService.ts';
-import { getGeminiApiKey, loadServerConfig, type ServerConfig } from './server/config.ts';
+import { loadServerConfig, resolveAiProviderMode, type ServerConfig } from './server/config.ts';
 import { EVALUATION_DATASET_VERSION, LABELED_EVALUATION_DATASET } from './server/evaluationDataset.ts';
 import { buildEvaluationRun, evaluateSingleCase, runFullEvaluationSuite } from './server/evaluationService.ts';
 import type { GeminiClientFactory } from './server/geminiAnalyzer.ts';
@@ -73,19 +73,21 @@ export function createApiApp(options: AppOptions = {}): Express {
   const pipelineDeps = {
     store: activeStore,
     geminiClientFactory: options.geminiClientFactory,
+    config,
   };
 
   // --- Health & Status ---
   app.get('/api/v1/health', (_req: Request, res: Response) => {
-    const hasKey = Boolean(getGeminiApiKey());
+    const aiProvider = resolveAiProviderMode(config);
+    const available = aiProvider !== 'UNCONFIGURED';
     const scans = activeStore.getScans();
     const settings = activeStore.getSettings();
     const health: SystemHealthStatus = {
-      aiService: hasKey ? 'OPERATIONAL' : 'UNCONFIGURED',
+      aiService: available ? 'OPERATIONAL' : 'UNCONFIGURED',
       database: activeStore.isHealthy() ? 'OPERATIONAL' : 'DEGRADED',
       apiGateway: 'OPERATIONAL',
       modelName: settings.modelName,
-      modelAvailable: hasKey,
+      modelAvailable: available,
       uptimeSeconds: Math.round((Date.now() - startedAtMs) / 1000),
       totalPersistedScans: scans.length,
       demoRecordCount: scans.filter((s) => s.isDemo).length,
@@ -93,6 +95,7 @@ export function createApiApp(options: AppOptions = {}): Express {
       policyVersion: settings.policyVersion,
       auditEventCount: activeStore.getAuditEvents(500).length,
       version: config.appVersion,
+      aiProvider,
     };
     res.json(health);
   });
@@ -168,6 +171,7 @@ export function createApiApp(options: AppOptions = {}): Express {
         deterministicScore: result.analysis.deterministicScore,
         aiScore: result.analysis.aiScore,
         analysisMode: result.analysis.analysisMode,
+        aiProvider: result.analysis.aiProvider,
         policyVersion: result.record.policyVersion,
         redacted: result.record.redacted,
         scan: result.record,

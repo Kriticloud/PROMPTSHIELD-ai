@@ -1,6 +1,8 @@
 import crypto from 'crypto';
+import type { AiProviderMode } from '../src/shared/security.ts';
 
 export type AllowedGeminiModel = 'gemini-4-hydrogen' | 'gemini-3.5-flash-lite';
+export type GeminiModeConfig = 'auto' | 'mock' | 'live';
 
 export const ALLOWED_GEMINI_MODELS: ReadonlySet<AllowedGeminiModel> = new Set([
   'gemini-4-hydrogen',
@@ -15,6 +17,7 @@ export interface ServerConfig {
   allowedOrigins: string[];
   geminiTimeoutMs: number;
   defaultModel: AllowedGeminiModel;
+  geminiMode: GeminiModeConfig;
   adminPasscodeFromEnv: string | null;
   sessionSecret: string;
   maxBodyBytes: string;
@@ -53,6 +56,10 @@ export function loadServerConfig(): ServerConfig {
     ? (envModel as AllowedGeminiModel)
     : 'gemini-4-hydrogen';
 
+  const rawMode = (process.env.GEMINI_MODE || 'auto').trim().toLowerCase();
+  const geminiMode: GeminiModeConfig =
+    rawMode === 'mock' || rawMode === 'live' ? rawMode : 'auto';
+
   const rawPasscode = (process.env.PROMPTSHIELD_ADMIN_PASSCODE || '').trim();
   const envSessionSecret = (process.env.SESSION_SECRET || '').trim();
 
@@ -64,6 +71,7 @@ export function loadServerConfig(): ServerConfig {
     allowedOrigins,
     geminiTimeoutMs,
     defaultModel,
+    geminiMode,
     adminPasscodeFromEnv: rawPasscode.length > 0 ? rawPasscode : null,
     sessionSecret: envSessionSecret.length >= 16 ? envSessionSecret : runtimeEphemeralSessionSecret,
     maxBodyBytes: '256kb',
@@ -74,6 +82,18 @@ export function getGeminiApiKey(): string | null {
   const key = (process.env.GEMINI_API_KEY || '').trim();
   if (!key || key === 'MY_GEMINI_API_KEY') return null;
   return key;
+}
+
+export function resolveAiProviderMode(config: ServerConfig = loadServerConfig()): AiProviderMode {
+  if (config.geminiMode === 'mock') return 'MOCK_DEV';
+  const hasKey = Boolean(getGeminiApiKey());
+  if (config.geminiMode === 'live') {
+    return hasKey ? 'LIVE_GEMINI' : 'UNCONFIGURED';
+  }
+  // auto mode: use live Gemini whenever GEMINI_API_KEY is present;
+  // automatically use mock provider in development/test without requiring credentials.
+  if (hasKey) return 'LIVE_GEMINI';
+  return config.nodeEnv !== 'production' ? 'MOCK_DEV' : 'UNCONFIGURED';
 }
 
 export function isAllowedGeminiModel(model: unknown): model is AllowedGeminiModel {

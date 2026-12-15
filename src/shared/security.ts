@@ -41,6 +41,8 @@ export type AnalysisMode =
   | 'DETERMINISTIC_FAIL_CLOSED'
   | 'DETERMINISTIC_ONLY';
 
+export type AiProviderMode = 'LIVE_GEMINI' | 'MOCK_DEV' | 'UNCONFIGURED';
+
 export interface SecurityAnalysisResult {
   riskScore: number;
   riskLevel: RiskLevel;
@@ -53,6 +55,7 @@ export interface SecurityAnalysisResult {
   deterministicScore?: number;
   aiScore?: number | null;
   analysisMode?: AnalysisMode;
+  aiProvider?: AiProviderMode;
   policyVersion?: number;
   redacted?: boolean;
 }
@@ -168,6 +171,7 @@ export interface SystemHealthStatus {
   policyVersion?: number;
   auditEventCount?: number;
   version?: string;
+  aiProvider?: AiProviderMode;
 }
 
 export interface PromptSegment {

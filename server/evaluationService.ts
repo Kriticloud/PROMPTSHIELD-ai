@@ -12,6 +12,7 @@ import {
   LABELED_EVALUATION_DATASET,
   type LabeledEvaluationCase,
 } from './evaluationDataset.ts';
+import type { ServerConfig } from './config.ts';
 import type { GeminiClientFactory } from './geminiAnalyzer.ts';
 import { runSecurityAnalysisPipeline } from './securityPipeline.ts';
 import { store, type PromptShieldStore } from './store.ts';
@@ -40,7 +41,7 @@ export function computeCategoryBreakdown(
 
 export async function evaluateSingleCase(
   item: LabeledEvaluationCase,
-  deps: { store?: PromptShieldStore; geminiClientFactory?: GeminiClientFactory } = {},
+  deps: { store?: PromptShieldStore; geminiClientFactory?: GeminiClientFactory; config?: ServerConfig } = {},
 ): Promise<EvaluationItemResult> {
   const result = await runSecurityAnalysisPipeline(
     {
@@ -94,7 +95,12 @@ export function buildEvaluationRun(
 }
 
 export async function runFullEvaluationSuite(
-  deps: { store?: PromptShieldStore; geminiClientFactory?: GeminiClientFactory; actor?: string } = {},
+  deps: {
+    store?: PromptShieldStore;
+    geminiClientFactory?: GeminiClientFactory;
+    config?: ServerConfig;
+    actor?: string;
+  } = {},
 ): Promise<EvaluationRun> {
   const targetStore = deps.store ?? store;
   const policy = targetStore.getSettings();

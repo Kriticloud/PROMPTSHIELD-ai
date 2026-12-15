@@ -435,9 +435,13 @@ export function SettingsPage({
               <span className="font-mono text-slate-800">{settings.modelName}</span>
             </div>
             <div className="py-2 flex justify-between">
-              <span className="text-slate-500">Server-Side AI Integration</span>
+              <span className="text-slate-500">AI Provider Mode</span>
               <span className="font-medium text-slate-800">
-                {health?.modelAvailable ? 'Configured via server environment' : 'Requires GEMINI_API_KEY secret'}
+                {health?.aiProvider === 'MOCK_DEV'
+                  ? 'Mock Gemini Provider (Dev / Test)'
+                  : health?.modelAvailable
+                    ? 'Live Gemini API (Server Env)'
+                    : 'Deterministic Fallback Mode'}
               </span>
             </div>
             <div className="py-2 flex justify-between">

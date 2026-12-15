@@ -120,13 +120,17 @@ export function Topbar({
           {aiOperational ? (
             <>
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span className="text-slate-700">AI Engine Operational</span>
+              <span className="text-slate-700">
+                {health?.aiProvider === 'MOCK_DEV'
+                  ? 'AI Engine (Mock Dev)'
+                  : 'AI Engine Operational'}
+              </span>
             </>
           ) : (
             <>
               <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
               <span className="text-amber-700">
-                {health ? 'API Key Unconfigured' : 'Checking Status'}
+                {health ? 'AI Engine Unconfigured' : 'Checking Status'}
               </span>
             </>
           )}

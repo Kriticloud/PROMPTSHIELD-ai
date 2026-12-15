@@ -5,7 +5,7 @@ import type {
   SecurityAnalysisResult,
   SecurityPolicySettings,
 } from '../src/shared/security.ts';
-import type { AllowedGeminiModel } from './config.ts';
+import type { AllowedGeminiModel, ServerConfig } from './config.ts';
 import { analyzeDeterministic } from './deterministicDetector.ts';
 import { recordAuditEvent } from './auditService.ts';
 import {
@@ -33,6 +33,7 @@ export function generateInvestigationId(): string {
 export interface PipelineDependencies {
   store?: PromptShieldStore;
   geminiClientFactory?: GeminiClientFactory;
+  config?: ServerConfig;
   actor?: string;
 }
 
@@ -68,13 +69,17 @@ export async function runSecurityAnalysisPipeline(
   // Step 2: Semantic threat analysis via Gemini (untreated as untrusted data)
   let analysis: SecurityAnalysisResult;
   try {
-    const { semantic } = await analyzeSemanticWithGemini(
+    const { semantic, providerMode } = await analyzeSemanticWithGemini(
       normalizedPrompt.normalized,
       policy,
       deps.geminiClientFactory,
+      deps.config,
     );
     const hybrid = computeHybridRisk(deterministic, semantic, policy);
-    analysis = enforceSecurityPolicy(hybrid, policy, 'HYBRID_AI_DETERMINISTIC');
+    analysis = {
+      ...enforceSecurityPolicy(hybrid, policy, 'HYBRID_AI_DETERMINISTIC'),
+      aiProvider: providerMode,
+    };
   } catch (err) {
     if (params.requireAi) {
       throw err;
@@ -290,6 +295,7 @@ export async function executeFirewallPrompt(
     record.applicationId,
     params.downstreamModel ?? 'gemini-3.5-flash-lite',
     deps.geminiClientFactory,
+    deps.config,
   );
 
   recordAuditEvent(
