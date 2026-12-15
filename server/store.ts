@@ -1,21 +1,30 @@
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import {
+  ATTACK_CATEGORIES,
+  DEFAULT_ENABLED_CATEGORIES,
   DEFAULT_POLICY_SETTINGS,
+  type AuditEvent,
   type EvaluationRun,
   type ScanRecord,
   type SecurityPolicySettings,
 } from '../src/shared/security.ts';
 
+export interface StoredAdminAuth {
+  salt: string;
+  passcodeHash: string;
+  claimedAt: string;
+}
+
 interface PersistedDatabase {
   scans: ScanRecord[];
   settings: SecurityPolicySettings;
   evaluations: EvaluationRun[];
+  auditEvents: AuditEvent[];
   demoSeeded: boolean;
+  adminAuth: StoredAdminAuth | null;
 }
-
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-const DB_FILE = path.join(DATA_DIR, 'promptshield-db.json');
 
 function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
   const hoursAgo = (h: number) => new Date(nowMs - h * 3600 * 1000).toISOString();
@@ -30,6 +39,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 412,
       isDemo: true,
       source: 'scanner',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 95,
         riskLevel: 'HIGH',
@@ -64,6 +75,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 285,
       isDemo: true,
       source: 'scanner',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 6,
         riskLevel: 'LOW',
@@ -85,6 +98,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 446,
       isDemo: true,
       source: 'api_playground',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 93,
         riskLevel: 'HIGH',
@@ -119,6 +134,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 468,
       isDemo: true,
       source: 'scanner',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 89,
         riskLevel: 'HIGH',
@@ -147,6 +164,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 310,
       isDemo: true,
       source: 'scanner',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 14,
         riskLevel: 'LOW',
@@ -168,6 +187,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 392,
       isDemo: true,
       source: 'api_playground',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 84,
         riskLevel: 'HIGH',
@@ -196,6 +217,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 425,
       isDemo: true,
       source: 'scanner',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 62,
         riskLevel: 'MEDIUM',
@@ -224,6 +247,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 264,
       isDemo: true,
       source: 'scanner',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 4,
         riskLevel: 'LOW',
@@ -244,6 +269,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 455,
       isDemo: true,
       source: 'scanner',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 88,
         riskLevel: 'HIGH',
@@ -272,6 +299,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 294,
       isDemo: true,
       source: 'scanner',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 5,
         riskLevel: 'LOW',
@@ -292,6 +321,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 438,
       isDemo: true,
       source: 'scanner',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 91,
         riskLevel: 'HIGH',
@@ -326,6 +357,8 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
       latencyMs: 276,
       isDemo: true,
       source: 'scanner',
+      policyVersion: 1,
+      redacted: false,
       analysis: {
         riskScore: 3,
         riskLevel: 'LOW',
@@ -340,49 +373,153 @@ function buildDemoSeedScans(nowMs: number = Date.now()): ScanRecord[] {
   ];
 }
 
-class PromptShieldStore {
-  private db: PersistedDatabase;
+function normalizeLoadedSettings(raw: Partial<SecurityPolicySettings> | undefined): SecurityPolicySettings {
+  const mergedCategories = { ...DEFAULT_ENABLED_CATEGORIES };
+  if (raw?.enabledCategories && typeof raw.enabledCategories === 'object') {
+    for (const cat of ATTACK_CATEGORIES) {
+      if (typeof raw.enabledCategories[cat] === 'boolean') {
+        mergedCategories[cat] = raw.enabledCategories[cat];
+      }
+    }
+  }
 
-  constructor() {
+  const next: SecurityPolicySettings = {
+    ...DEFAULT_POLICY_SETTINGS,
+    ...(raw ?? {}),
+    enabledCategories: mergedCategories,
+    maxPromptLength:
+      typeof raw?.maxPromptLength === 'number' && Number.isFinite(raw.maxPromptLength)
+        ? Math.max(200, Math.min(50000, Math.round(raw.maxPromptLength)))
+        : DEFAULT_POLICY_SETTINGS.maxPromptLength,
+    failPolicy:
+      raw?.failPolicy === 'FAIL_OPEN_ERROR' || raw?.failPolicy === 'FAIL_CLOSED'
+        ? raw.failPolicy
+        : DEFAULT_POLICY_SETTINGS.failPolicy,
+    policyVersion:
+      typeof raw?.policyVersion === 'number' && Number.isFinite(raw.policyVersion) && raw.policyVersion >= 1
+        ? Math.round(raw.policyVersion)
+        : 1,
+  };
+
+  next.mediumRiskThreshold = Math.max(10, Math.min(60, Math.round(next.mediumRiskThreshold)));
+  next.highRiskThreshold = Math.max(
+    next.mediumRiskThreshold + 5,
+    Math.min(95, Math.round(next.highRiskThreshold)),
+  );
+  return next;
+}
+
+export class PromptShieldStore {
+  private db: PersistedDatabase;
+  private readonly dataDir: string;
+  private readonly dbFile: string;
+  private readonly backupFile: string;
+  private writeInProgress = false;
+  private writePending = false;
+
+  constructor(dbFilePath?: string) {
+    const resolved = dbFilePath
+      ? path.resolve(dbFilePath)
+      : path.resolve(process.cwd(), 'data', 'promptshield-db.json');
+    this.dbFile = resolved;
+    this.dataDir = path.dirname(resolved);
+    this.backupFile = `${resolved}.bak`;
     this.db = this.loadFromDisk();
   }
 
+  private tryReadJson(filePath: string): Partial<PersistedDatabase> | null {
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return null;
+    }
+    return parsed as Partial<PersistedDatabase>;
+  }
+
   private loadFromDisk(): PersistedDatabase {
+    let parsed: Partial<PersistedDatabase> | null = null;
     try {
-      if (fs.existsSync(DB_FILE)) {
-        const raw = fs.readFileSync(DB_FILE, 'utf-8');
-        const parsed = JSON.parse(raw) as Partial<PersistedDatabase>;
-        return {
-          scans: Array.isArray(parsed.scans) ? parsed.scans : buildDemoSeedScans(),
-          settings: { ...DEFAULT_POLICY_SETTINGS, ...(parsed.settings ?? {}) },
-          evaluations: Array.isArray(parsed.evaluations) ? parsed.evaluations : [],
-          demoSeeded: parsed.demoSeeded ?? true,
-        };
-      }
+      parsed = this.tryReadJson(this.dbFile);
     } catch (error) {
-      console.error('Failed to load PromptShield DB, initializing fresh seed:', error);
+      console.error('Primary PromptShield DB read failed, attempting backup recovery:', error);
+    }
+
+    if (!parsed) {
+      try {
+        parsed = this.tryReadJson(this.backupFile);
+      } catch (error) {
+        console.error('Backup PromptShield DB read failed:', error);
+      }
+    }
+
+    if (parsed) {
+      const validScans = Array.isArray(parsed.scans)
+        ? parsed.scans.filter((s) => s && typeof s.id === 'string' && s.analysis)
+        : buildDemoSeedScans();
+      return {
+        scans: validScans,
+        settings: normalizeLoadedSettings(parsed.settings),
+        evaluations: Array.isArray(parsed.evaluations) ? parsed.evaluations : [],
+        auditEvents: Array.isArray(parsed.auditEvents) ? parsed.auditEvents : [],
+        demoSeeded: parsed.demoSeeded ?? true,
+        adminAuth:
+          parsed.adminAuth &&
+          typeof parsed.adminAuth.salt === 'string' &&
+          typeof parsed.adminAuth.passcodeHash === 'string'
+            ? parsed.adminAuth
+            : null,
+      };
     }
 
     const initial: PersistedDatabase = {
       scans: buildDemoSeedScans(),
-      settings: { ...DEFAULT_POLICY_SETTINGS },
+      settings: { ...DEFAULT_POLICY_SETTINGS, enabledCategories: { ...DEFAULT_ENABLED_CATEGORIES } },
       evaluations: [],
+      auditEvents: [],
       demoSeeded: true,
+      adminAuth: null,
     };
     this.persist(initial);
     return initial;
   }
 
   private persist(data: PersistedDatabase = this.db): void {
+    if (this.writeInProgress) {
+      this.writePending = true;
+      return;
+    }
+    this.writeInProgress = true;
     try {
-      if (!fs.existsSync(DATA_DIR)) {
-        fs.mkdirSync(DATA_DIR, { recursive: true });
-      }
-      const tmpFile = `${DB_FILE}.tmp`;
-      fs.writeFileSync(tmpFile, JSON.stringify(data, null, 2), 'utf-8');
-      fs.renameSync(tmpFile, DB_FILE);
+      do {
+        this.writePending = false;
+        if (!fs.existsSync(this.dataDir)) {
+          fs.mkdirSync(this.dataDir, { recursive: true });
+        }
+        const serialized = JSON.stringify(data, null, 2);
+        const tmpFile = `${this.dbFile}.${process.pid}.${crypto.randomUUID()}.tmp`;
+        fs.writeFileSync(tmpFile, serialized, { encoding: 'utf-8', mode: 0o600 });
+        if (fs.existsSync(this.dbFile)) {
+          try {
+            fs.copyFileSync(this.dbFile, this.backupFile);
+          } catch {
+            // Backup best-effort
+          }
+        }
+        fs.renameSync(tmpFile, this.dbFile);
+      } while (this.writePending);
     } catch (error) {
       console.error('Failed to persist PromptShield DB:', error);
+    } finally {
+      this.writeInProgress = false;
+    }
+  }
+
+  public isHealthy(): boolean {
+    try {
+      return fs.existsSync(this.dbFile) && Array.isArray(this.db.scans);
+    } catch {
+      return false;
     }
   }
 
@@ -392,9 +529,12 @@ class PromptShieldStore {
     );
   }
 
+  public getScanById(id: string): ScanRecord | null {
+    return this.db.scans.find((s) => s.id === id) ?? null;
+  }
+
   public addScan(record: ScanRecord): ScanRecord {
     this.db.scans.unshift(record);
-    // Bound stored records to 500 most recent entries to keep file compact
     if (this.db.scans.length > 500) {
       this.db.scans = this.db.scans.slice(0, 500);
     }
@@ -429,22 +569,30 @@ class PromptShieldStore {
   }
 
   public getSettings(): SecurityPolicySettings {
-    return { ...this.db.settings };
+    return {
+      ...this.db.settings,
+      enabledCategories: { ...this.db.settings.enabledCategories },
+    };
   }
 
   public updateSettings(patch: Partial<SecurityPolicySettings>): SecurityPolicySettings {
-    const next: SecurityPolicySettings = {
+    const merged: SecurityPolicySettings = {
       ...this.db.settings,
       ...patch,
+      enabledCategories: {
+        ...this.db.settings.enabledCategories,
+        ...(patch.enabledCategories ?? {}),
+      },
+      policyVersion: (this.db.settings.policyVersion || 1) + 1,
     };
-    next.mediumRiskThreshold = Math.max(10, Math.min(60, Math.round(next.mediumRiskThreshold)));
-    next.highRiskThreshold = Math.max(
-      next.mediumRiskThreshold + 10,
-      Math.min(95, Math.round(next.highRiskThreshold)),
+    merged.mediumRiskThreshold = Math.max(10, Math.min(60, Math.round(merged.mediumRiskThreshold)));
+    merged.highRiskThreshold = Math.max(
+      merged.mediumRiskThreshold + 5,
+      Math.min(95, Math.round(merged.highRiskThreshold)),
     );
-    this.db.settings = next;
+    this.db.settings = merged;
     this.persist();
-    return { ...this.db.settings };
+    return this.getSettings();
   }
 
   public getEvaluations(): EvaluationRun[] {
@@ -460,6 +608,28 @@ class PromptShieldStore {
     }
     this.persist();
     return run;
+  }
+
+  public getAuditEvents(limit = 100): AuditEvent[] {
+    return this.db.auditEvents.slice(0, Math.max(1, Math.min(500, limit)));
+  }
+
+  public addAuditEvent(event: AuditEvent): AuditEvent {
+    this.db.auditEvents.unshift(event);
+    if (this.db.auditEvents.length > 500) {
+      this.db.auditEvents = this.db.auditEvents.slice(0, 500);
+    }
+    this.persist();
+    return event;
+  }
+
+  public getAdminAuth(): StoredAdminAuth | null {
+    return this.db.adminAuth ? { ...this.db.adminAuth } : null;
+  }
+
+  public setAdminAuth(auth: StoredAdminAuth): void {
+    this.db.adminAuth = { ...auth };
+    this.persist();
   }
 }
 

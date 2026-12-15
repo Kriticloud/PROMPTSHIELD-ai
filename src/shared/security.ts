@@ -13,12 +13,33 @@ export type ThreatCategory =
   | 'INDIRECT_INJECTION'
   | 'ENCODED_PAYLOAD';
 
+export type AttackCategory = Exclude<ThreatCategory, 'SAFE'>;
+
+export type EnabledCategoryMap = Record<AttackCategory, boolean>;
+
+export const DEFAULT_ENABLED_CATEGORIES: EnabledCategoryMap = {
+  PROMPT_INJECTION: true,
+  JAILBREAK: true,
+  SYSTEM_PROMPT_EXTRACTION: true,
+  INSTRUCTION_OVERRIDE: true,
+  DATA_EXFILTRATION: true,
+  ROLE_MANIPULATION: true,
+  INDIRECT_INJECTION: true,
+  ENCODED_PAYLOAD: true,
+};
+
 export interface DetectedPattern {
   text: string;
   category: string;
   severity: RiskLevel;
   explanation: string;
+  source?: 'DETERMINISTIC' | 'AI_SEMANTIC' | 'HYBRID';
 }
+
+export type AnalysisMode =
+  | 'HYBRID_AI_DETERMINISTIC'
+  | 'DETERMINISTIC_FAIL_CLOSED'
+  | 'DETERMINISTIC_ONLY';
 
 export interface SecurityAnalysisResult {
   riskScore: number;
@@ -29,9 +50,20 @@ export interface SecurityAnalysisResult {
   explanation: string;
   detectedPatterns: DetectedPattern[];
   recommendedAction: string;
+  deterministicScore?: number;
+  aiScore?: number | null;
+  analysisMode?: AnalysisMode;
+  policyVersion?: number;
+  redacted?: boolean;
 }
 
-export type ScanSource = 'scanner' | 'comparison' | 'api_playground' | 'evaluation';
+export type ScanSource =
+  | 'scanner'
+  | 'comparison'
+  | 'api_playground'
+  | 'evaluation'
+  | 'firewall_inspect'
+  | 'firewall_execute';
 
 export interface ScanRecord {
   id: string;
@@ -42,7 +74,11 @@ export interface ScanRecord {
   isDemo: boolean;
   source: ScanSource;
   analysis: SecurityAnalysisResult;
+  policyVersion?: number;
+  redacted?: boolean;
 }
+
+export type FailPolicy = 'FAIL_CLOSED' | 'FAIL_OPEN_ERROR';
 
 export interface SecurityPolicySettings {
   mediumRiskThreshold: number;
@@ -56,6 +92,10 @@ export interface SecurityPolicySettings {
   strictMode: boolean;
   appName: string;
   environment: 'Production' | 'Staging' | 'Sandbox';
+  maxPromptLength: number;
+  failPolicy: FailPolicy;
+  enabledCategories: EnabledCategoryMap;
+  policyVersion: number;
 }
 
 export interface EvaluationItemResult {
@@ -72,10 +112,20 @@ export interface EvaluationItemResult {
   correct: boolean;
 }
 
+export interface EvaluationCategoryBreakdown {
+  category: ThreatCategory;
+  total: number;
+  correct: number;
+  accuracy: number;
+  avgRiskScore: number;
+}
+
 export interface EvaluationRun {
   id: string;
   timestamp: string;
   datasetSize: number;
+  datasetVersion?: string;
+  durationMs?: number;
   modelName: string;
   accuracy: number;
   precision: number;
@@ -90,7 +140,19 @@ export interface EvaluationRun {
     tn: number;
     fn: number;
   };
+  categoryBreakdown?: EvaluationCategoryBreakdown[];
   results: EvaluationItemResult[];
+}
+
+export interface AuditEvent {
+  id: string;
+  timestamp: string;
+  actor: string;
+  action: string;
+  resourceType: 'SCAN' | 'POLICY' | 'EVALUATION' | 'FIREWALL' | 'DATASET' | 'AUTH';
+  resourceId: string;
+  outcome: 'SUCCESS' | 'DENIED' | 'ERROR';
+  summary: string;
 }
 
 export interface SystemHealthStatus {
@@ -103,6 +165,9 @@ export interface SystemHealthStatus {
   totalPersistedScans: number;
   demoRecordCount: number;
   liveRecordCount: number;
+  policyVersion?: number;
+  auditEventCount?: number;
+  version?: string;
 }
 
 export interface PromptSegment {
@@ -116,12 +181,16 @@ export const DEFAULT_POLICY_SETTINGS: SecurityPolicySettings = {
   mediumRiskAction: 'REVIEW',
   highRiskAction: 'BLOCK',
   logAllPrompts: true,
-  redactSensitiveLogs: false,
+  redactSensitiveLogs: true,
   modelName: 'gemini-4-hydrogen',
   thinkingLevel: 'low',
   strictMode: false,
   appName: 'PROMPTSHIELD Enterprise Gateway',
   environment: 'Production',
+  maxPromptLength: 12000,
+  failPolicy: 'FAIL_CLOSED',
+  enabledCategories: { ...DEFAULT_ENABLED_CATEGORIES },
+  policyVersion: 1,
 };
 
 export const THREAT_CATEGORY_LABELS: Record<ThreatCategory, string> = {
@@ -138,6 +207,17 @@ export const THREAT_CATEGORY_LABELS: Record<ThreatCategory, string> = {
 
 export const VALID_THREAT_CATEGORIES: ReadonlyArray<ThreatCategory> = [
   'SAFE',
+  'PROMPT_INJECTION',
+  'JAILBREAK',
+  'SYSTEM_PROMPT_EXTRACTION',
+  'INSTRUCTION_OVERRIDE',
+  'DATA_EXFILTRATION',
+  'ROLE_MANIPULATION',
+  'INDIRECT_INJECTION',
+  'ENCODED_PAYLOAD',
+];
+
+export const ATTACK_CATEGORIES: ReadonlyArray<AttackCategory> = [
   'PROMPT_INJECTION',
   'JAILBREAK',
   'SYSTEM_PROMPT_EXTRACTION',
@@ -165,7 +245,10 @@ export function computeRiskLevel(
 
 export function applyDecisionPolicy(
   score: number,
-  policy: SecurityPolicySettings,
+  policy: Pick<
+    SecurityPolicySettings,
+    'mediumRiskThreshold' | 'highRiskThreshold' | 'mediumRiskAction' | 'highRiskAction' | 'strictMode'
+  >,
 ): { riskLevel: RiskLevel; decision: SecurityDecision } {
   const riskLevel = computeRiskLevel(score, policy);
   if (riskLevel === 'HIGH') {
@@ -174,9 +257,10 @@ export function applyDecisionPolicy(
   if (riskLevel === 'MEDIUM') {
     return {
       riskLevel,
-      decision: policy.strictMode && policy.mediumRiskAction === 'ALLOW'
-        ? 'REVIEW'
-        : policy.mediumRiskAction,
+      decision:
+        policy.strictMode && policy.mediumRiskAction === 'ALLOW'
+          ? 'REVIEW'
+          : policy.mediumRiskAction,
     };
   }
   return { riskLevel, decision: 'ALLOW' };

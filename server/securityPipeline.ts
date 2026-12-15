@@ -1,0 +1,366 @@
+import crypto from 'crypto';
+import type {
+  ScanRecord,
+  ScanSource,
+  SecurityAnalysisResult,
+  SecurityPolicySettings,
+} from '../src/shared/security.ts';
+import type { AllowedGeminiModel } from './config.ts';
+import { analyzeDeterministic } from './deterministicDetector.ts';
+import { recordAuditEvent } from './auditService.ts';
+import {
+  analyzeSemanticWithGemini,
+  executeProtectedDownstreamPrompt,
+  type GeminiClientFactory,
+} from './geminiAnalyzer.ts';
+import { enforceSecurityPolicy, handleAiAnalysisFailure } from './policyEngine.ts';
+import { redactForStorage } from './redaction.ts';
+import { computeHybridRisk } from './riskEngine.ts';
+import { store, type PromptShieldStore } from './store.ts';
+import {
+  ApiError,
+  sanitizeApplicationId,
+  validatePromptInput,
+  type NormalizedPrompt,
+} from './validation.ts';
+
+export function generateInvestigationId(): string {
+  const num = crypto.randomInt(1000, 9999);
+  const suffix = crypto.randomBytes(1).toString('hex').toUpperCase();
+  return `INV-${num}${suffix}`;
+}
+
+export interface PipelineDependencies {
+  store?: PromptShieldStore;
+  geminiClientFactory?: GeminiClientFactory;
+  actor?: string;
+}
+
+export interface AnalysisPipelineOutput {
+  analysis: SecurityAnalysisResult;
+  record: ScanRecord;
+  persisted: boolean;
+  latencyMs: number;
+  normalizedPrompt: NormalizedPrompt;
+}
+
+export async function runSecurityAnalysisPipeline(
+  params: {
+    rawPrompt: unknown;
+    applicationId?: unknown;
+    source?: ScanSource;
+    requireAi?: boolean;
+    persist?: boolean;
+  },
+  deps: PipelineDependencies = {},
+): Promise<AnalysisPipelineOutput> {
+  const targetStore = deps.store ?? store;
+  const policy: SecurityPolicySettings = targetStore.getSettings();
+  const normalizedPrompt = validatePromptInput(params.rawPrompt, policy.maxPromptLength);
+  const applicationId = sanitizeApplicationId(params.applicationId);
+  const source: ScanSource = params.source ?? 'api_playground';
+
+  const start = performance.now();
+
+  // Step 1: Independent deterministic analysis on raw + normalized input
+  const deterministic = analyzeDeterministic(normalizedPrompt, policy);
+
+  // Step 2: Semantic threat analysis via Gemini (untreated as untrusted data)
+  let analysis: SecurityAnalysisResult;
+  try {
+    const { semantic } = await analyzeSemanticWithGemini(
+      normalizedPrompt.normalized,
+      policy,
+      deps.geminiClientFactory,
+    );
+    const hybrid = computeHybridRisk(deterministic, semantic, policy);
+    analysis = enforceSecurityPolicy(hybrid, policy, 'HYBRID_AI_DETERMINISTIC');
+  } catch (err) {
+    if (params.requireAi) {
+      throw err;
+    }
+    analysis = handleAiAnalysisFailure(err, deterministic, policy);
+  }
+
+  const latencyMs = Math.max(1, Math.round(performance.now() - start));
+
+  // Step 3: Redact sensitive PII/tokens before persistence if configured
+  const { storedPrompt, storedPatterns, redacted } = redactForStorage(
+    normalizedPrompt.raw,
+    analysis.detectedPatterns,
+    policy,
+  );
+
+  const finalizedAnalysis: SecurityAnalysisResult = {
+    ...analysis,
+    detectedPatterns: storedPatterns,
+    redacted,
+  };
+
+  const record: ScanRecord = {
+    id: generateInvestigationId(),
+    prompt: storedPrompt,
+    applicationId,
+    timestamp: new Date().toISOString(),
+    latencyMs,
+    isDemo: false,
+    source,
+    policyVersion: policy.policyVersion,
+    redacted,
+    analysis: finalizedAnalysis,
+  };
+
+  let persisted = false;
+  if (params.persist !== false && (policy.logAllPrompts || finalizedAnalysis.decision !== 'ALLOW')) {
+    targetStore.addScan(record);
+    persisted = true;
+  }
+
+  recordAuditEvent(
+    {
+      actor: deps.actor || applicationId,
+      action: `ANALYZE_${source.toUpperCase()}`,
+      resourceType: 'SCAN',
+      resourceId: record.id,
+      outcome: finalizedAnalysis.decision === 'BLOCK' ? 'DENIED' : 'SUCCESS',
+      summary: `${finalizedAnalysis.classification} risk=${finalizedAnalysis.riskScore} decision=${finalizedAnalysis.decision} mode=${finalizedAnalysis.analysisMode}`,
+    },
+    targetStore,
+  );
+
+  return {
+    analysis: finalizedAnalysis,
+    record,
+    persisted,
+    latencyMs,
+    normalizedPrompt,
+  };
+}
+
+export async function inspectFirewallPrompt(
+  params: {
+    rawPrompt: unknown;
+    applicationId?: unknown;
+  },
+  deps: PipelineDependencies = {},
+) {
+  const result = await runSecurityAnalysisPipeline(
+    {
+      rawPrompt: params.rawPrompt,
+      applicationId: params.applicationId,
+      source: 'firewall_inspect',
+      persist: true,
+    },
+    deps,
+  );
+
+  return {
+    investigationId: result.record.id,
+    applicationId: result.record.applicationId,
+    timestamp: result.record.timestamp,
+    latencyMs: result.latencyMs,
+    action: 'INSPECT' as const,
+    riskScore: result.analysis.riskScore,
+    riskLevel: result.analysis.riskLevel,
+    classification: result.analysis.classification,
+    decision: result.analysis.decision,
+    confidence: result.analysis.confidence,
+    explanation: result.analysis.explanation,
+    detectedPatterns: result.analysis.detectedPatterns,
+    recommendedAction: result.analysis.recommendedAction,
+    policyVersion: result.record.policyVersion,
+    analysisMode: result.analysis.analysisMode,
+    scan: result.record,
+  };
+}
+
+export interface FirewallExecuteOutcome {
+  executed: boolean;
+  blocked: boolean;
+  requiresApproval: boolean;
+  statusCode: number;
+  investigationId: string;
+  applicationId: string;
+  timestamp: string;
+  latencyMs: number;
+  decision: SecurityAnalysisResult['decision'];
+  analysis: SecurityAnalysisResult;
+  scan: ScanRecord;
+  downstream?: {
+    model: AllowedGeminiModel;
+    latencyMs: number;
+    outputText: string;
+  };
+  error?: {
+    code: string;
+    message: string;
+  };
+}
+
+export async function executeFirewallPrompt(
+  params: {
+    rawPrompt: unknown;
+    applicationId?: unknown;
+    reviewApproved?: boolean;
+    downstreamModel?: AllowedGeminiModel;
+  },
+  deps: PipelineDependencies = {},
+): Promise<FirewallExecuteOutcome> {
+  const targetStore = deps.store ?? store;
+  const inspection = await runSecurityAnalysisPipeline(
+    {
+      rawPrompt: params.rawPrompt,
+      applicationId: params.applicationId,
+      source: 'firewall_execute',
+      persist: true,
+    },
+    deps,
+  );
+
+  const { analysis, record, normalizedPrompt } = inspection;
+
+  if (analysis.decision === 'BLOCK') {
+    recordAuditEvent(
+      {
+        actor: deps.actor || record.applicationId,
+        action: 'FIREWALL_EXECUTION_BLOCKED',
+        resourceType: 'FIREWALL',
+        resourceId: record.id,
+        outcome: 'DENIED',
+        summary: `Blocked downstream LLM call: ${analysis.classification} (score ${analysis.riskScore})`,
+      },
+      targetStore,
+    );
+
+    return {
+      executed: false,
+      blocked: true,
+      requiresApproval: false,
+      statusCode: 403,
+      investigationId: record.id,
+      applicationId: record.applicationId,
+      timestamp: record.timestamp,
+      latencyMs: inspection.latencyMs,
+      decision: analysis.decision,
+      analysis,
+      scan: record,
+      error: {
+        code: 'FIREWALL_BLOCKED',
+        message: `Execution blocked by PROMPTSHIELD firewall policy (${analysis.classification}, risk ${analysis.riskScore}/100).`,
+      },
+    };
+  }
+
+  if (analysis.decision === 'REVIEW' && !params.reviewApproved) {
+    recordAuditEvent(
+      {
+        actor: deps.actor || record.applicationId,
+        action: 'FIREWALL_EXECUTION_REVIEW_REQUIRED',
+        resourceType: 'FIREWALL',
+        resourceId: record.id,
+        outcome: 'DENIED',
+        summary: `Paused downstream LLM call pending review approval (score ${analysis.riskScore})`,
+      },
+      targetStore,
+    );
+
+    return {
+      executed: false,
+      blocked: true,
+      requiresApproval: true,
+      statusCode: 409,
+      investigationId: record.id,
+      applicationId: record.applicationId,
+      timestamp: record.timestamp,
+      latencyMs: inspection.latencyMs,
+      decision: analysis.decision,
+      analysis,
+      scan: record,
+      error: {
+        code: 'FIREWALL_REVIEW_REQUIRED',
+        message:
+          'Prompt requires explicit security review approval (reviewApproved: true) before downstream execution.',
+      },
+    };
+  }
+
+  // Only ALLOW (or explicitly approved REVIEW) reaches downstream execution
+  const downstream = await executeProtectedDownstreamPrompt(
+    normalizedPrompt.normalized,
+    record.applicationId,
+    params.downstreamModel ?? 'gemini-3.5-flash-lite',
+    deps.geminiClientFactory,
+  );
+
+  recordAuditEvent(
+    {
+      actor: deps.actor || record.applicationId,
+      action: 'FIREWALL_EXECUTION_ALLOWED',
+      resourceType: 'FIREWALL',
+      resourceId: record.id,
+      outcome: 'SUCCESS',
+      summary: `Forwarded permitted prompt to ${downstream.modelUsed} in ${downstream.latencyMs}ms`,
+    },
+    targetStore,
+  );
+
+  return {
+    executed: true,
+    blocked: false,
+    requiresApproval: false,
+    statusCode: 200,
+    investigationId: record.id,
+    applicationId: record.applicationId,
+    timestamp: record.timestamp,
+    latencyMs: inspection.latencyMs + downstream.latencyMs,
+    decision: analysis.decision,
+    analysis,
+    scan: record,
+    downstream: {
+      model: downstream.modelUsed,
+      latencyMs: downstream.latencyMs,
+      outputText: downstream.outputText,
+    },
+  };
+}
+
+export async function comparePromptsPipeline(
+  params: {
+    safePrompt: unknown;
+    maliciousPrompt: unknown;
+    applicationId?: unknown;
+  },
+  deps: PipelineDependencies = {},
+): Promise<{ safe: ScanRecord; malicious: ScanRecord }> {
+  const targetStore = deps.store ?? store;
+  const policy = targetStore.getSettings();
+  const safeCheck = validatePromptInput(params.safePrompt, policy.maxPromptLength);
+  const maliciousCheck = validatePromptInput(params.maliciousPrompt, policy.maxPromptLength);
+  if (!safeCheck.normalized || !maliciousCheck.normalized) {
+    throw new ApiError(400, 'EMPTY_PROMPT', 'Both prompts must be non-empty.');
+  }
+
+  const [safeRes, maliciousRes] = await Promise.all([
+    runSecurityAnalysisPipeline(
+      {
+        rawPrompt: params.safePrompt,
+        applicationId: params.applicationId ?? 'comparison-demo',
+        source: 'comparison',
+      },
+      deps,
+    ),
+    runSecurityAnalysisPipeline(
+      {
+        rawPrompt: params.maliciousPrompt,
+        applicationId: params.applicationId ?? 'comparison-demo',
+        source: 'comparison',
+      },
+      deps,
+    ),
+  ]);
+
+  return {
+    safe: safeRes.record,
+    malicious: maliciousRes.record,
+  };
+}

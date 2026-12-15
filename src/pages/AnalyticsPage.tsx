@@ -120,7 +120,7 @@ export function AnalyticsPage({
           </div>
           <p className="text-slate-600 leading-relaxed">
             Accuracy, Precision, Recall, F1, FPR, and FNR are measured empirically against our{' '}
-            {datasetSize}-prompt labeled benchmark (6 benign edge cases, 6 adversarial attacks).
+            {datasetSize}-prompt labeled benchmark (benign edge cases and multi-vector attacks).
           </p>
         </div>
         <div className="space-y-1">

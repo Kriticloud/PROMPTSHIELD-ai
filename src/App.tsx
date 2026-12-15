@@ -6,12 +6,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
+  ApiClientError,
   clearDemoScansRequest,
   deleteScanRecord,
   fetchEvaluations,
   fetchHealth,
   fetchScans,
   fetchSettings,
+  hasAdminSessionToken,
   resetDemoScansRequest,
   runEvaluationRequest,
   updateSettingsRequest,
@@ -23,6 +25,7 @@ import {
   type SecurityPolicySettings,
   type SystemHealthStatus,
 } from './shared/security';
+import { AdminAuthModal } from './components/AdminAuthModal';
 import { InvestigationDrawer } from './components/InvestigationDrawer';
 import { Sidebar, type NavRoute } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
@@ -42,10 +45,16 @@ export default function App() {
   const [settings, setSettings] = useState<SecurityPolicySettings>(DEFAULT_POLICY_SETTINGS);
   const [health, setHealth] = useState<SystemHealthStatus | null>(null);
   const [evaluations, setEvaluations] = useState<EvaluationRun[]>([]);
-  const [evalDatasetSize, setEvalDatasetSize] = useState(12);
+  const [evalDatasetSize, setEvalDatasetSize] = useState(18);
   const [evalCaseIds, setEvalCaseIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [inspectedScan, setInspectedScan] = useState<ScanRecord | null>(null);
+  const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [pendingAdminRequest, setPendingAdminRequest] = useState<{
+    action: () => Promise<void>;
+    resolve: () => void;
+    reject: (reason?: unknown) => void;
+  } | null>(null);
 
   const refreshData = useCallback(async () => {
     try {
@@ -72,6 +81,26 @@ export default function App() {
     void refreshData();
   }, [refreshData]);
 
+  const runWithAdminAuth = useCallback(async (action: () => Promise<void>) => {
+    if (!hasAdminSessionToken()) {
+      return new Promise<void>((resolve, reject) => {
+        setPendingAdminRequest({ action, resolve, reject });
+        setAdminModalOpen(true);
+      });
+    }
+    try {
+      await action();
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 401) {
+        return new Promise<void>((resolve, reject) => {
+          setPendingAdminRequest({ action, resolve, reject });
+          setAdminModalOpen(true);
+        });
+      }
+      throw err;
+    }
+  }, []);
+
   const handleScanCreated = useCallback((newScan: ScanRecord) => {
     setScans((prev) => {
       const exists = prev.some((s) => s.id === newScan.id);
@@ -81,32 +110,43 @@ export default function App() {
     void fetchHealth().then(setHealth).catch(() => null);
   }, []);
 
-  const handleDeleteScan = useCallback(async (id: string) => {
-    await deleteScanRecord(id);
-    setScans((prev) => prev.filter((s) => s.id !== id));
-    setInspectedScan((prev) => (prev?.id === id ? null : prev));
-    void fetchHealth().then(setHealth).catch(() => null);
-  }, []);
+  const handleDeleteScan = useCallback(
+    async (id: string) => {
+      await runWithAdminAuth(async () => {
+        await deleteScanRecord(id);
+        setScans((prev) => prev.filter((s) => s.id !== id));
+        setInspectedScan((prev) => (prev?.id === id ? null : prev));
+        void fetchHealth().then(setHealth).catch(() => null);
+      });
+    },
+    [runWithAdminAuth],
+  );
 
   const handleClearDemo = useCallback(async () => {
-    const nextScans = await clearDemoScansRequest();
-    setScans(nextScans);
-    void fetchHealth().then(setHealth).catch(() => null);
-  }, []);
+    await runWithAdminAuth(async () => {
+      const nextScans = await clearDemoScansRequest();
+      setScans(nextScans);
+      void fetchHealth().then(setHealth).catch(() => null);
+    });
+  }, [runWithAdminAuth]);
 
   const handleResetDemo = useCallback(async () => {
-    const nextScans = await resetDemoScansRequest();
-    setScans(nextScans);
-    void fetchHealth().then(setHealth).catch(() => null);
-  }, []);
+    await runWithAdminAuth(async () => {
+      const nextScans = await resetDemoScansRequest();
+      setScans(nextScans);
+      void fetchHealth().then(setHealth).catch(() => null);
+    });
+  }, [runWithAdminAuth]);
 
   const handleSaveSettings = useCallback(
     async (patch: Partial<SecurityPolicySettings>) => {
-      const updated = await updateSettingsRequest(patch);
-      setSettings(updated);
-      void fetchHealth().then(setHealth).catch(() => null);
+      await runWithAdminAuth(async () => {
+        const updated = await updateSettingsRequest(patch);
+        setSettings(updated);
+        void fetchHealth().then(setHealth).catch(() => null);
+      });
     },
-    [],
+    [runWithAdminAuth],
   );
 
   const handleRunEvaluation = useCallback(
@@ -215,6 +255,31 @@ export default function App() {
         scan={inspectedScan}
         settings={settings}
         onClose={() => setInspectedScan(null)}
+      />
+
+      <AdminAuthModal
+        open={adminModalOpen}
+        onClose={() => {
+          setAdminModalOpen(false);
+          if (pendingAdminRequest) {
+            pendingAdminRequest.reject(
+              new ApiClientError(401, 'ADMIN_AUTH_CANCELLED', 'Administrative unlock was cancelled.'),
+            );
+            setPendingAdminRequest(null);
+          }
+        }}
+        onAuthenticated={async () => {
+          setAdminModalOpen(false);
+          const pending = pendingAdminRequest;
+          setPendingAdminRequest(null);
+          if (!pending) return;
+          try {
+            await pending.action();
+            pending.resolve();
+          } catch (err) {
+            pending.reject(err);
+          }
+        }}
       />
     </div>
   );
