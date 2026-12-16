@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="100%" height="340" role="img" aria-label="PROMPTSHIELD Perimeter AI Defense Banner">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#cbd5e1" stroke-width="0.8" stroke-opacity="0.55"/>
+    </pattern>
+    <pattern id="mesh" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 9 L9 0 L18 9 L9 18 Z" fill="none" stroke="#475569" stroke-width="0.9" stroke-opacity="0.45"/>
+    </pattern>
+    <pattern id="coil" width="32" height="24" patternUnits="userSpaceOnUse">
+      <ellipse cx="16" cy="12" rx="14" ry="9" fill="none" stroke="#334155" stroke-width="1.3" stroke-opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <!-- Light Daylight Grid Background -->
+  <rect width="1200" height="340" rx="16" fill="url(#sky)"/>
+  <rect width="1200" height="340" rx="16" fill="url(#grid)"/>
+
+  <!-- Border Iron Fence & Protective Wall Horizon -->
+  <rect x="0" y="230" width="1200" height="24" fill="url(#coil)"/>
+  <rect x="0" y="252" width="1200" height="34" fill="url(#mesh)"/>
+  <rect x="0" y="286" width="1200" height="54" rx="0" fill="url(#wallGrad)" fill-opacity="0.45"/>
+  <line x1="0" y1="286" x2="1200" y2="286" stroke="#2563eb" stroke-width="2.5" stroke-opacity="0.55"/>
+
+  <!-- Iron Fence Posts -->
+  <g stroke="#475569" stroke-width="3" stroke-opacity="0.65">
+    <line x1="80" y1="252" x2="80" y2="340"/><line x1="80" y1="252" x2="68" y2="230"/><line x1="80" y1="252" x2="92" y2="230"/>
+    <line x1="260" y1="252" x2="260" y2="340"/><line x1="260" y1="252" x2="248" y2="230"/><line x1="260" y1="252" x2="272" y2="230"/>
+    <line x1="440" y1="252" x2="440" y2="340"/><line x1="440" y1="252" x2="428" y2="230"/><line x1="440" y1="252" x2="452" y2="230"/>
+    <line x1="760" y1="252" x2="760" y2="340"/><line x1="760" y1="252" x2="748" y2="230"/><line x1="760" y1="252" x2="772" y2="230"/>
+    <line x1="940" y1="252" x2="940" y2="340"/><line x1="940" y1="252" x2="928" y2="230"/><line x1="940" y1="252" x2="952" y2="230"/>
+    <line x1="1120" y1="252" x2="1120" y2="340"/><line x1="1120" y1="252" x2="1108" y2="230"/><line x1="1120" y1="252" x2="1132" y2="230"/>
+  </g>
+
+  <!-- Animated Incoming Attack Tracers Deflected at Shield Barrier -->
+  <g>
+    <line x1="110" y1="30" x2="195" y2="225" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="18 240" stroke-linecap="round">
+      <animate attributeName="stroke-dashoffset" from="258" to="-258" dur="2.6s" repeatCount="indefinite"/>
+    </line>
+    <line x1="980" y1="25" x2="890" y2="225" stroke="#d97706" stroke-width="2.5" stroke-dasharray="16 240" stroke-linecap="round">
+      <animate attributeName="stroke-dashoffset" from="256" to="-256" dur="3.1s" repeatCount="indefinite"/>
+    </line>
+    <circle cx="195" cy="228" r="4" fill="none" stroke="#2563eb" stroke-width="2">
+      <animate attributeName="r" values="3;22" dur="2.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.9;0" dur="2.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="890" cy="228" r="4" fill="none" stroke="#2563eb" stroke-width="2">
+      <animate attributeName="r" values="3;22" dur="3.1s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.9;0" dur="3.1s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+
+  <!-- Center Shield Emblem -->
+  <g transform="translate(555, 34)">
+    <path d="M45 4 L8 19 V44 C8 66 24 84 45 90 C66 84 82 66 82 44 V19 Z" fill="url(#shieldGrad)" stroke="#1e3a8a" stroke-width="2"/>
+    <path d="M35 34 L25 46 L35 58" fill="none" stroke="#93c5fd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M55 34 L65 46 L55 58" fill="none" stroke="#93c5fd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M49 31 L41 61" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Typography -->
+  <text x="600" y="162" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="46" font-weight="900" letter-spacing="3" fill="#0f172a">
+    PROMPT<tspan fill="#1d4ed8">SHIELD</tspan>
+  </text>
+  <text x="600" y="192" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="2.5" fill="#475569">
+    ENTERPRISE AI SECURITY GATEWAY &amp; LEAST-TOKEN LLM FIREWALL
+  </text>
+
+  <!-- Status Pills -->
+  <g transform="translate(308, 208)" font-family="ui-monospace, Menlo, monospace" font-size="11" font-weight="700">
+    <rect x="0" y="0" width="176" height="26" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <circle cx="14" cy="13" r="4" fill="#10b981"/>
+    <text x="26" y="17" fill="#0f172a">0-TOKEN CACHE &amp; RULES</text>
+
+    <rect x="194" y="0" width="186" height="26" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <circle cx="208" cy="13" r="4" fill="#2563eb"/>
+    <text x="220" y="17" fill="#0f172a">XML SANDBOX ISOLATION</text>
+
+    <rect x="398" y="0" width="186" height="26" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <circle cx="412" cy="13" r="4" fill="#d97706"/>
+    <text x="424" y="17" fill="#0f172a">PRE-INFERENCE DEFENSE</text>
+  </g>
+</svg>
