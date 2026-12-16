@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express, { type Express, type Request, type Response } from 'express';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import type { ScanSource, SystemHealthStatus } from './src/shared/security.ts';
 import {
@@ -665,7 +666,7 @@ async function startServer() {
 // Start HTTP server only when executed directly as entry point (not when imported by tests)
 const isDirectExecution =
   typeof process.argv[1] === 'string' &&
-  path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname);
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 
 if (isDirectExecution) {
   startServer().catch((err) => {

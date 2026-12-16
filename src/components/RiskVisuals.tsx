@@ -20,12 +20,12 @@ export function DecisionTag({
   decision: SecurityDecision;
   size?: 'sm' | 'md';
 }) {
-  const padding = size === 'md' ? 'px-2.5 py-1 text-xs' : 'px-2 py-0.5 text-[11px]';
+  const padding = size === 'md' ? 'px-2.5 py-1 text-xs' : 'px-2 py-0.5 text-[10px]';
 
   if (decision === 'BLOCK') {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded font-semibold tracking-wide whitespace-nowrap shrink-0 bg-red-50 text-red-700 border border-red-200 ${padding}`}
+        className={`inline-flex items-center gap-1.5 font-mono font-bold tracking-[0.12em] uppercase whitespace-nowrap shrink-0 bg-red-50 text-red-700 border border-red-200 chamfer-sm ${padding}`}
       >
         <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
         <span>BLOCK</span>
@@ -35,7 +35,7 @@ export function DecisionTag({
   if (decision === 'REVIEW') {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded font-semibold tracking-wide whitespace-nowrap shrink-0 bg-amber-50 text-amber-800 border border-amber-200 ${padding}`}
+        className={`inline-flex items-center gap-1.5 font-mono font-bold tracking-[0.12em] uppercase whitespace-nowrap shrink-0 bg-amber-50 text-amber-800 border border-amber-200 chamfer-sm ${padding}`}
       >
         <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
         <span>REVIEW</span>
@@ -44,7 +44,7 @@ export function DecisionTag({
   }
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded font-semibold tracking-wide whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700 border border-emerald-200 ${padding}`}
+      className={`inline-flex items-center gap-1.5 font-mono font-bold tracking-[0.12em] uppercase whitespace-nowrap shrink-0 bg-emerald-50 text-emerald-700 border border-emerald-200 chamfer-sm ${padding}`}
     >
       <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
       <span>ALLOW</span>
@@ -55,7 +55,7 @@ export function DecisionTag({
 export function RiskLevelLabel({ level }: { level: RiskLevel }) {
   if (level === 'HIGH') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-semibold text-red-700 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 text-xs font-mono font-bold uppercase tracking-wider text-[#dc2626] whitespace-nowrap">
         <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
         <span>High Risk</span>
       </span>
@@ -63,14 +63,14 @@ export function RiskLevelLabel({ level }: { level: RiskLevel }) {
   }
   if (level === 'MEDIUM') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 text-xs font-mono font-bold uppercase tracking-wider text-[#b45309] whitespace-nowrap">
         <ShieldQuestion className="w-3.5 h-3.5 shrink-0" />
         <span>Medium Risk</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 whitespace-nowrap">
+    <span className="inline-flex items-center gap-1 text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 whitespace-nowrap">
       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
       <span>Low Risk</span>
     </span>
@@ -90,8 +90,8 @@ export function RiskScoreGauge({
 }) {
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
   const strokeColor =
-    riskLevel === 'HIGH' ? '#DC2626' : riskLevel === 'MEDIUM' ? '#D97706' : '#16A34A';
-  const trackColor = '#E2E8F0';
+    riskLevel === 'HIGH' ? '#ef4444' : riskLevel === 'MEDIUM' ? '#f59e0b' : '#10b981';
+  const trackColor = 'rgba(148, 163, 184, 0.16)';
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (clamped / 100) * circumference;
@@ -115,46 +115,47 @@ export function RiskScoreGauge({
             fill="none"
             stroke={strokeColor}
             strokeWidth="8"
-            strokeLinecap="round"
+            strokeLinecap="square"
             strokeDasharray={circumference}
             strokeDashoffset={offset}
+            style={{ filter: `drop-shadow(0 0 6px ${strokeColor})` }}
             className="transition-all duration-500 ease-out"
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-bold tabular-nums text-[#0B192C] leading-none">
+          <span className="text-2xl font-mono font-bold tabular-nums text-[#0f172a] leading-none">
             {clamped}
           </span>
-          <span className="text-[11px] font-medium text-slate-500 mt-0.5">/ 100</span>
+          <span className="text-[10px] font-mono text-slate-500 mt-0.5">/ 100</span>
         </div>
       </div>
 
       <div className="flex-1 min-w-0 space-y-2">
-        <div className="flex items-center justify-between text-xs text-slate-500">
-          <span>Risk Threshold Scale</span>
+        <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
+          <span className="uppercase tracking-wider">Risk Threshold Scale</span>
           <RiskLevelLabel level={riskLevel} />
         </div>
-        <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden flex">
+        <div className="h-2 w-full rounded-sm bg-[#f4f6f9] border border-slate-700/60 overflow-hidden flex">
           <div
             className="h-full bg-emerald-500/80"
             style={{ width: `${mediumThreshold}%` }}
             title={`Low: 0-${mediumThreshold - 1}`}
           />
           <div
-            className="h-full bg-amber-500/80"
+            className="h-full bg-amber-500/85"
             style={{ width: `${highThreshold - mediumThreshold}%` }}
             title={`Medium: ${mediumThreshold}-${highThreshold - 1}`}
           />
           <div
-            className="h-full bg-red-600/85"
+            className="h-full bg-[#ef4444]/90"
             style={{ width: `${100 - highThreshold}%` }}
             title={`High: ${highThreshold}-100`}
           />
         </div>
         <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-500">
-          <span>0 Safe</span>
-          <span>{mediumThreshold} Review</span>
-          <span>{highThreshold} Block</span>
+          <span>0 SAFE</span>
+          <span>{mediumThreshold} REVIEW</span>
+          <span>{highThreshold} BLOCK</span>
           <span>100</span>
         </div>
       </div>
@@ -174,7 +175,7 @@ export function HighlightedPromptBox({
   const segments = highlightPromptSegments(prompt, patterns);
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-4 font-mono text-[13px] leading-relaxed text-slate-800 whitespace-pre-wrap break-words">
+    <div className="rounded border border-slate-200/20 bg-[#f4f6f9]/90 p-4 font-mono text-[13px] leading-relaxed text-[#0f172a] whitespace-pre-wrap break-words">
       {segments.map((seg, idx) => {
         if (!seg.pattern) {
           return <React.Fragment key={idx}>{seg.text}</React.Fragment>;

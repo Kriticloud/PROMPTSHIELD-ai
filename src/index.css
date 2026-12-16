@@ -1,35 +1,142 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --font-sans: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --color-navy-950: #071120;
-  --color-navy-900: #0B192C;
-  --color-navy-800: #132743;
-  --color-navy-700: #1D3557;
+  --color-border-bg: #f4f6f9;
+  --color-border-surface: #ffffff;
+  --color-border-ink: #0f172a;
+  --color-border-muted: #475569;
+  --color-border-accent: #1d4ed8;
+  --color-border-amber: #d97706;
+  --color-border-crimson: #dc2626;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #F4F7FB;
-    color: #0B192C;
+    background-color: #f4f6f9;
+    color: #0f172a;
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4 {
-    font-family: var(--font-display);
+  h1, h2, h3 {
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
 
   code, pre, .font-mono {
     font-family: var(--font-mono);
   }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #eef2f6;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.35);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(29, 78, 216, 0.5);
+  }
+}
+
+.font-cinema {
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.chamfer-sm {
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+
+.chamfer-md {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+
+/* Light Frosted Perimeter Panel */
+.hud-panel {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 24px -10px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+.hud-panel-hover {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.hud-panel-hover:hover {
+  border-color: rgba(29, 78, 216, 0.45);
+  box-shadow:
+    0 4px 12px rgba(29, 78, 216, 0.08),
+    0 12px 28px -10px rgba(15, 23, 42, 0.12);
+}
+
+/* Primary Defense Cobalt CTA Button */
+.btn-doom {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-doom:hover:not(:disabled) {
+  box-shadow: 0 6px 18px rgba(29, 78, 216, 0.28);
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.btn-doom:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Secondary Steel Outline Button */
+.btn-trace {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #1e293b;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #cbd5e1;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-trace:hover:not(:disabled) {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
 }
 
 @media (prefers-reduced-motion: reduce) {

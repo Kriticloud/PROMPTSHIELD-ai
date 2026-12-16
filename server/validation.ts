@@ -178,11 +178,11 @@ export function validatePolicyPatch(
   }
 
   if (body.modelName !== undefined) {
-    if (body.modelName !== 'gemini-4-hydrogen' && body.modelName !== 'gemini-3.5-flash-lite') {
+    if (body.modelName !== 'gemini-3.5-flash-lite' && body.modelName !== 'gemini-4-hydrogen') {
       throw new ApiError(
         400,
         'UNSUPPORTED_MODEL',
-        'modelName must be an allowlisted model (gemini-4-hydrogen or gemini-3.5-flash-lite).',
+        'modelName must be an allowlisted model (gemini-3.5-flash-lite or gemini-4-hydrogen).',
       );
     }
     patch.modelName = body.modelName;
@@ -316,7 +316,7 @@ export function validateFirewallBody(
   applicationId: string;
   prompt: NormalizedPrompt;
   reviewApproved: boolean;
-  downstreamModel?: 'gemini-4-hydrogen' | 'gemini-3.5-flash-lite';
+  downstreamModel?: 'gemini-3.5-flash-lite' | 'gemini-4-hydrogen';
 } {
   if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
     throw new ApiError(400, 'INVALID_BODY', 'Request body must be a JSON object.');
@@ -331,9 +331,9 @@ export function validateFirewallBody(
   const applicationId = sanitizeApplicationId(body.applicationId);
   const reviewApproved = body.reviewApproved === true;
 
-  let downstreamModel: 'gemini-4-hydrogen' | 'gemini-3.5-flash-lite' | undefined;
+  let downstreamModel: 'gemini-3.5-flash-lite' | 'gemini-4-hydrogen' | undefined;
   if (body.model !== undefined) {
-    if (body.model !== 'gemini-4-hydrogen' && body.model !== 'gemini-3.5-flash-lite') {
+    if (body.model !== 'gemini-3.5-flash-lite' && body.model !== 'gemini-4-hydrogen') {
       throw new ApiError(
         400,
         'UNSUPPORTED_MODEL',

@@ -87,24 +87,27 @@ export function HistoryPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-2 border-b border-slate-200/15">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0B192C]">
-            Investigation History
+          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#1d4ed8] mb-1">
+            SECTOR 04 // FORENSIC ARCHIVE
+          </div>
+          <h1 className="font-cinema text-3xl sm:text-4xl tracking-[0.04em] text-[#0f172a] uppercase leading-none">
+            Investigation <span className="text-[#1d4ed8]">History</span>
           </h1>
-          <p className="text-sm text-slate-600 mt-0.5">
+          <p className="text-sm text-slate-600 mt-1.5">
             Audit trail of all analyzed prompts, risk classifications, and enforced security policies.
           </p>
         </div>
-        <div className="text-xs text-slate-500 font-mono tabular-nums">
-          {filtered.length} of {scans.length} records
+        <div className="text-xs text-[#1d4ed8] font-mono tabular-nums">
+          {filtered.length} OF {scans.length} RECORDS
         </div>
       </div>
 
       {/* Filters Toolbar */}
-      <div className="rounded-lg border border-slate-200 bg-white p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="hud-panel rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="relative lg:col-span-2">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             aria-label="Search investigations"
@@ -114,7 +117,7 @@ export function HistoryPage({
               setPage(1);
             }}
             placeholder="Search ID, prompt text, or application..."
-            className="w-full pl-8 pr-3 py-2 rounded-md border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className="w-full pl-8 pr-3 py-2 rounded border border-slate-200/25 bg-[#f4f6f9] text-xs font-mono text-[#0f172a] placeholder:text-slate-500/60 focus:outline-none focus:border-slate-200"
           />
         </div>
 
@@ -125,7 +128,7 @@ export function HistoryPage({
             setCategoryFilter(e.target.value as 'ALL' | ThreatCategory);
             setPage(1);
           }}
-          className="rounded-md border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          className="rounded border border-slate-200/25 bg-[#f4f6f9] px-2.5 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
         >
           <option value="ALL">All Categories</option>
           {VALID_THREAT_CATEGORIES.map((cat) => (
@@ -144,7 +147,7 @@ export function HistoryPage({
             setDecisionFilter(dec as 'ALL' | SecurityDecision);
             setPage(1);
           }}
-          className="rounded-md border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          className="rounded border border-slate-200/25 bg-[#f4f6f9] px-2.5 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
         >
           <option value="ALL:ALL">All Severities &amp; Decisions</option>
           <option value="HIGH:ALL">Severity: High</option>
@@ -159,7 +162,7 @@ export function HistoryPage({
           aria-label="Sort order"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'risk_desc')}
-          className="rounded-md border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          className="rounded border border-slate-200/25 bg-[#f4f6f9] px-2.5 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
         >
           <option value="newest">Sort: Newest First</option>
           <option value="oldest">Sort: Oldest First</option>
@@ -168,28 +171,28 @@ export function HistoryPage({
       </div>
 
       {/* Table */}
-      <div className="rounded-lg border border-slate-200 bg-white overflow-hidden">
+      <div className="hud-panel rounded-lg overflow-hidden">
         {scans.length === 0 ? (
           <div className="p-10 text-center space-y-3">
-            <div className="mx-auto w-10 h-10 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+            <div className="mx-auto w-11 h-11 chamfer-sm bg-[#1d4ed8]/15 border border-slate-200/40 flex items-center justify-center text-[#1d4ed8]">
               <History className="w-5 h-5" />
             </div>
-            <h2 className="text-sm font-semibold text-[#0B192C]">
+            <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
               No Investigation Records Stored
             </h2>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            <p className="text-xs text-slate-600 max-w-sm mx-auto">
               Every prompt evaluated via the Threat Scanner or REST API will appear here automatically.
             </p>
             <button
               type="button"
               onClick={() => onNavigate('scanner')}
-              className="px-4 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#1D4ED8]"
+              className="btn-doom px-4 py-2 text-xs"
             >
               Scan a Prompt
             </button>
           </div>
         ) : paginated.length === 0 ? (
-          <div className="p-10 text-center text-xs text-slate-500">
+          <div className="p-10 text-center text-xs font-mono text-slate-500">
             No records match your active search or filter criteria.
           </div>
         ) : (
@@ -197,7 +200,7 @@ export function HistoryPage({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-[#F8FAFC] text-[11px] font-semibold text-slate-500">
+                  <tr className="border-b border-slate-200/15 bg-slate-100 text-[10px] font-mono uppercase tracking-wider font-bold text-slate-500">
                     <th className="py-3 px-4">Investigation ID</th>
                     <th className="py-3 px-4">Submitted Prompt</th>
                     <th className="py-3 px-4">Classification</th>
@@ -207,15 +210,15 @@ export function HistoryPage({
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs">
+                <tbody className="divide-y divide-[#f59e0b]/10 text-xs">
                   {paginated.map((scan) => (
                     <tr
                       key={scan.id}
-                      className="hover:bg-slate-50/80 transition-colors"
+                      className="hover:bg-[#1d4ed8]/[0.04] transition-colors"
                     >
                       <td className="py-3 px-4 font-mono whitespace-nowrap">
-                        <div className="font-semibold text-[#0B192C]">{scan.id}</div>
-                        <div className="text-[11px] text-slate-400">
+                        <div className="font-bold text-[#1d4ed8]">{scan.id}</div>
+                        <div className="text-[11px] text-slate-500">
                           {scan.applicationId}
                           {scan.isDemo ? ' · Demo' : ''}
                         </div>
@@ -224,13 +227,13 @@ export function HistoryPage({
                         <div className="font-mono text-slate-700 truncate">{scan.prompt}</div>
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <div className="font-medium text-[#0B192C]">
+                        <div className="font-semibold text-[#0f172a] mb-0.5">
                           {THREAT_CATEGORY_LABELS[scan.analysis.classification] ??
                             scan.analysis.classification}
                         </div>
                         <RiskLevelLabel level={scan.analysis.riskLevel} />
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-[#0B192C] whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-bold text-[#0f172a] whitespace-nowrap">
                         {scan.analysis.riskScore}/100
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
@@ -249,7 +252,7 @@ export function HistoryPage({
                           <button
                             type="button"
                             onClick={() => onInspectScan(scan)}
-                            className="font-semibold text-[#2563EB] hover:text-[#1D4ED8]"
+                            className="font-mono uppercase text-xs font-bold text-[#1d4ed8] hover:underline"
                           >
                             Details
                           </button>
@@ -258,7 +261,7 @@ export function HistoryPage({
                             disabled={deletingId === scan.id}
                             onClick={(e) => handleDelete(e, scan.id)}
                             aria-label={`Delete investigation ${scan.id}`}
-                            className="text-slate-400 hover:text-red-600 transition-colors disabled:opacity-40"
+                            className="text-slate-500 hover:text-[#dc2626] transition-colors disabled:opacity-40"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -271,16 +274,16 @@ export function HistoryPage({
             </div>
 
             {/* Pagination */}
-            <div className="px-4 py-3 border-t border-slate-200 bg-[#F8FAFC] flex items-center justify-between text-xs text-slate-600">
+            <div className="px-4 py-3 border-t border-slate-200/15 bg-slate-100 flex items-center justify-between text-xs font-mono text-slate-500">
               <span className="tabular-nums">
-                Page {safePage} of {totalPages}
+                PAGE {safePage} OF {totalPages}
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200/25 bg-white text-[#0f172a] hover:border-slate-200 disabled:opacity-40"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>Previous</span>
@@ -289,7 +292,7 @@ export function HistoryPage({
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200/25 bg-white text-[#0f172a] hover:border-slate-200 disabled:opacity-40"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-3.5 h-3.5" />

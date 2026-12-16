@@ -141,6 +141,10 @@ export function createRateLimiter(options: RateLimiterOptions) {
       for (const [k, list] of buckets.entries()) {
         if (list.every((ts) => ts <= cutoff)) buckets.delete(k);
       }
+      if (buckets.size > 10000) {
+        const oldestKey = buckets.keys().next().value;
+        if (oldestKey !== undefined) buckets.delete(oldestKey);
+      }
     }
     next();
   };

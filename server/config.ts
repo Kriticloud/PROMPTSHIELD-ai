@@ -1,12 +1,12 @@
 import crypto from 'crypto';
 import type { AiProviderMode } from '../src/shared/security.ts';
 
-export type AllowedGeminiModel = 'gemini-4-hydrogen' | 'gemini-3.5-flash-lite';
+export type AllowedGeminiModel = 'gemini-3.5-flash-lite' | 'gemini-4-hydrogen';
 export type GeminiModeConfig = 'auto' | 'mock' | 'live';
 
 export const ALLOWED_GEMINI_MODELS: ReadonlySet<AllowedGeminiModel> = new Set([
-  'gemini-4-hydrogen',
   'gemini-3.5-flash-lite',
+  'gemini-4-hydrogen',
 ]);
 
 export interface ServerConfig {
@@ -54,7 +54,7 @@ export function loadServerConfig(): ServerConfig {
     envModel as AllowedGeminiModel,
   )
     ? (envModel as AllowedGeminiModel)
-    : 'gemini-4-hydrogen';
+    : 'gemini-3.5-flash-lite';
 
   const rawMode = (process.env.GEMINI_MODE || 'auto').trim().toLowerCase();
   const geminiMode: GeminiModeConfig =

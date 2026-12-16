@@ -5,7 +5,7 @@ import type {
   SecurityAnalysisResult,
   SecurityPolicySettings,
 } from '../src/shared/security.ts';
-import type { AllowedGeminiModel, ServerConfig } from './config.ts';
+import { resolveAiProviderMode, type AllowedGeminiModel, type ServerConfig } from './config.ts';
 import { analyzeDeterministic } from './deterministicDetector.ts';
 import { recordAuditEvent } from './auditService.ts';
 import {
@@ -45,6 +45,21 @@ export interface AnalysisPipelineOutput {
   normalizedPrompt: NormalizedPrompt;
 }
 
+function buildAnalysisCacheKey(normalized: string, policy: SecurityPolicySettings): string {
+  return crypto
+    .createHash('sha256')
+    .update(
+      JSON.stringify({
+        p: normalized,
+        v: policy.policyVersion,
+        m: policy.modelName,
+        s: policy.strictMode,
+        c: policy.enabledCategories,
+      }),
+    )
+    .digest('hex');
+}
+
 export async function runSecurityAnalysisPipeline(
   params: {
     rawPrompt: unknown;
@@ -63,28 +78,68 @@ export async function runSecurityAnalysisPipeline(
 
   const start = performance.now();
 
+  // Least-token optimization 1: Check SQLite prompt cache first (0 LLM tokens)
+  const cacheKey = buildAnalysisCacheKey(normalizedPrompt.normalized, policy);
+  const cached = targetStore.getCachedAnalysis(cacheKey);
+
   // Step 1: Independent deterministic analysis on raw + normalized input
   const deterministic = analyzeDeterministic(normalizedPrompt, policy);
 
-  // Step 2: Semantic threat analysis via Gemini (untreated as untrusted data)
+  // Step 2: Least-token short-circuit or semantic threat analysis via Gemini
   let analysis: SecurityAnalysisResult;
-  try {
-    const { semantic, providerMode } = await analyzeSemanticWithGemini(
-      normalizedPrompt.normalized,
-      policy,
-      deps.geminiClientFactory,
-      deps.config,
-    );
-    const hybrid = computeHybridRisk(deterministic, semantic, policy);
+  if (cached && !params.requireAi) {
     analysis = {
-      ...enforceSecurityPolicy(hybrid, policy, 'HYBRID_AI_DETERMINISTIC'),
-      aiProvider: providerMode,
+      ...cached,
+      aiProvider: cached.aiProvider ?? resolveAiProviderMode(deps.config),
     };
-  } catch (err) {
-    if (params.requireAi) {
-      throw err;
+  } else if (
+    !params.requireAi &&
+    deterministic.findings.length > 0 &&
+    deterministic.deterministicScore >= policy.highRiskThreshold &&
+    policy.highRiskAction === 'BLOCK'
+  ) {
+    // Least-token optimization 2: Deterministic high-confidence block skips Gemini (0 LLM tokens)
+    const detOnly = {
+      riskScore: deterministic.deterministicScore,
+      classification: deterministic.primaryClassification,
+      confidence: 0.96,
+      explanation: `Blocked immediately by deterministic guardrail (${deterministic.findings.length} high-severity threat pattern${deterministic.findings.length > 1 ? 's' : ''} matched) without consuming LLM tokens.`,
+      detectedPatterns: deterministic.findings.map((f) => ({
+        text: f.text,
+        category: f.category,
+        severity: f.severity,
+        explanation: f.explanation,
+        source: 'DETERMINISTIC' as const,
+      })),
+      recommendedAction: 'Block request prior to downstream inference and log security event.',
+      deterministicScore: deterministic.deterministicScore,
+      aiScore: null,
+    };
+    analysis = {
+      ...enforceSecurityPolicy(detOnly, policy, 'DETERMINISTIC_ONLY'),
+      aiProvider: resolveAiProviderMode(deps.config),
+    };
+    targetStore.setCachedAnalysis(cacheKey, policy.policyVersion, policy.modelName, analysis);
+  } else {
+    try {
+      const { semantic, providerMode } = await analyzeSemanticWithGemini(
+        normalizedPrompt.normalized,
+        policy,
+        deps.geminiClientFactory,
+        deps.config,
+      );
+      const hybrid = computeHybridRisk(deterministic, semantic, policy);
+      analysis = {
+        ...enforceSecurityPolicy(hybrid, policy, 'HYBRID_AI_DETERMINISTIC'),
+        aiProvider: providerMode,
+      };
+      targetStore.setCachedAnalysis(cacheKey, policy.policyVersion, policy.modelName, analysis);
+    } catch (err) {
+      if (params.requireAi) {
+        throw err;
+      }
+      analysis = handleAiAnalysisFailure(err, deterministic, policy);
     }
-    analysis = handleAiAnalysisFailure(err, deterministic, policy);
   }
 
   const latencyMs = Math.max(1, Math.round(performance.now() - start));

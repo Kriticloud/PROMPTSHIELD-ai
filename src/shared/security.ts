@@ -90,7 +90,7 @@ export interface SecurityPolicySettings {
   highRiskAction: 'REVIEW' | 'BLOCK';
   logAllPrompts: boolean;
   redactSensitiveLogs: boolean;
-  modelName: 'gemini-4-hydrogen' | 'gemini-3.5-flash-lite';
+  modelName: 'gemini-3.5-flash-lite' | 'gemini-4-hydrogen';
   thinkingLevel: 'low' | 'medium';
   strictMode: boolean;
   appName: string;
@@ -186,7 +186,7 @@ export const DEFAULT_POLICY_SETTINGS: SecurityPolicySettings = {
   highRiskAction: 'BLOCK',
   logAllPrompts: true,
   redactSensitiveLogs: true,
-  modelName: 'gemini-4-hydrogen',
+  modelName: 'gemini-3.5-flash-lite',
   thinkingLevel: 'low',
   strictMode: false,
   appName: 'PROMPTSHIELD Enterprise Gateway',
