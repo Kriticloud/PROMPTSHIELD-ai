@@ -26,7 +26,6 @@ import {
   type SystemHealthStatus,
 } from './shared/security';
 import { AdminAuthModal } from './components/AdminAuthModal';
-import { DoomsdayBackdrop } from './components/DoomsdayBackdrop';
 import { InvestigationDrawer } from './components/InvestigationDrawer';
 import { Sidebar, type NavRoute } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
@@ -159,8 +158,7 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#f4f6f9] text-[#0f172a] relative overflow-x-clip">
-      <DoomsdayBackdrop />
+    <div className="min-h-screen flex bg-[#f4f7fb] text-[#0b192c] relative overflow-x-clip">
       <Sidebar
         activeRoute={activeRoute}
         onNavigate={setActiveRoute}
@@ -192,6 +190,7 @@ export default function App() {
               {activeRoute === 'overview' && (
                 <OverviewPage
                   scans={scans}
+                  settings={settings}
                   health={health}
                   loading={loading}
                   onNavigate={setActiveRoute}
