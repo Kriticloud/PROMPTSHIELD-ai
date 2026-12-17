@@ -91,7 +91,7 @@ export function RiskScoreGauge({
   const clamped = Math.max(0, Math.min(100, Math.round(score)));
   const strokeColor =
     riskLevel === 'HIGH' ? '#f87171' : riskLevel === 'MEDIUM' ? '#fbbf24' : '#34d399';
-  const trackColor = '#1b2942';
+  const trackColor = '#272a33';
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (clamped / 100) * circumference;
@@ -122,19 +122,19 @@ export function RiskScoreGauge({
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-mono font-bold tabular-nums text-slate-100 leading-none">
+          <span className="text-2xl font-mono font-bold tabular-nums text-zinc-100 leading-none">
             {clamped}
           </span>
-          <span className="text-[11px] font-mono text-slate-400 mt-0.5">/ 100</span>
+          <span className="text-[11px] font-mono text-zinc-400 mt-0.5">/ 100</span>
         </div>
       </div>
 
       <div className="flex-1 min-w-0 space-y-2">
-        <div className="flex items-center justify-between text-xs text-slate-300">
+        <div className="flex items-center justify-between text-xs text-zinc-300">
           <span className="font-medium">Risk Threshold Scale</span>
           <RiskLevelLabel level={riskLevel} />
         </div>
-        <div className="h-2 w-full rounded-full bg-[#070d18] border border-[#1f2f4b] overflow-hidden flex">
+        <div className="h-2 w-full rounded-full bg-[#090a0d] border border-[#262933] overflow-hidden flex">
           <div
             className="h-full bg-emerald-500"
             style={{ width: `${mediumThreshold}%` }}
@@ -151,7 +151,7 @@ export function RiskScoreGauge({
             title={`High: ${highThreshold}-100`}
           />
         </div>
-        <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-400">
+        <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-zinc-400">
           <span>0 Safe</span>
           <span>{mediumThreshold} Review</span>
           <span>{highThreshold} Block</span>
@@ -174,7 +174,7 @@ export function HighlightedPromptBox({
   const segments = highlightPromptSegments(prompt, patterns);
 
   return (
-    <div className="rounded-lg border border-[#22334f] bg-[#080f1c] p-4 font-mono text-[13px] leading-relaxed text-slate-100 whitespace-pre-wrap break-words">
+    <div className="rounded-lg border border-[#2a2d37] bg-[#0d0f13] p-4 font-mono text-[13px] leading-relaxed text-zinc-100 whitespace-pre-wrap break-words">
       {segments.map((seg, idx) => {
         if (!seg.pattern) {
           return <React.Fragment key={idx}>{seg.text}</React.Fragment>;

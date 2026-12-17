@@ -506,28 +506,28 @@ export function VaultLaunchGate({ open, onEntered }: VaultLaunchGateProps) {
         }`}
       >
         {/* Top Lintel Wordmark (Clean unboxed architectural title) */}
-        <div className="px-5 py-2 rounded-xl bg-[#050912]/80 border border-amber-200/20 text-center shadow-lg">
-          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold tracking-[0.22em] text-amber-200">
+        <div className="px-5 py-2 rounded-xl ps-card border-[#d4af6a]/30 text-center shadow-lg">
+          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold tracking-[0.22em] text-[#f5e2ba]">
             <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
             <span>PROMPTSHIELD</span>
           </div>
-          <p className="text-[11px] text-slate-300 mt-0.5">
+          <p className="text-[11px] text-zinc-300 mt-0.5">
             Enterprise LLM Firewall &amp; Threat Intelligence Gateway
           </p>
         </div>
 
-        {/* Center left intentionally OPEN so the ornate Bigg Boss Brass-and-Sapphire Lock Medallion shines unobstructed! */}
+        {/* Center left intentionally OPEN so the ornate Brass-and-Sapphire Lock Medallion shines unobstructed! */}
 
         {/* Lower Threshold Launch Plaque + Audio Controls */}
         <div className="flex flex-col items-center gap-3.5 max-w-xl w-full">
-          <div className="w-full max-w-md px-6 py-5 rounded-2xl bg-[#060c18]/92 border border-amber-200/25 shadow-[0_24px_60px_rgba(0,0,0,0.9)] text-center">
+          <div className="w-full max-w-md px-6 py-5 rounded-2xl ps-card border-[#d4af6a]/35 shadow-[0_24px_60px_rgba(0,0,0,0.92)] text-center">
             <h1
               className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug"
               style={{ textWrap: 'balance' }}
             >
               Secure Every Prompt. Protect Every AI.
             </h1>
-            <p className="mt-1.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <p className="mt-1.5 text-xs sm:text-sm text-zinc-300 leading-relaxed">
               Pre-inference adversarial detection, risk scoring, and policy enforcement.
             </p>
 
@@ -535,23 +535,23 @@ export function VaultLaunchGate({ open, onEntered }: VaultLaunchGateProps) {
               ref={enterBtnRef}
               type="button"
               onClick={() => triggerOpen(false)}
-              className="mt-4 w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-xl bg-[#2563eb] hover:bg-[#1d4ed8] active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-[0_0_28px_rgba(37,99,235,0.6)] border border-sky-400/50 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-300"
+              className="mt-4 w-full sm:w-auto ps-btn-primary px-7 py-3 rounded-xl text-sm sm:text-base shadow-[0_0_28px_rgba(36,83,168,0.58)] active:scale-[0.99] cursor-pointer whitespace-nowrap shrink-0"
             >
               <LockOpen className="w-4 h-4 sm:w-5 sm:h-5" />
               <span>Open Vault &amp; Enter</span>
             </button>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-slate-200">
+          <div className="flex items-center gap-3 text-xs text-zinc-200">
             <button
               type="button"
               onClick={() => setMuted((m) => !m)}
               aria-pressed={muted}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#060c18]/90 border border-slate-700/80 hover:border-slate-500 text-slate-200 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="ps-btn-secondary px-3.5 py-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
               {muted ? (
                 <>
-                  <VolumeX className="w-3.5 h-3.5 text-slate-400" />
+                  <VolumeX className="w-3.5 h-3.5 text-zinc-400" />
                   <span>Sound Muted</span>
                 </>
               ) : (
@@ -565,7 +565,7 @@ export function VaultLaunchGate({ open, onEntered }: VaultLaunchGateProps) {
             <button
               type="button"
               onClick={() => triggerOpen(true)}
-              className="px-3.5 py-1.5 rounded-lg bg-[#060c18]/75 text-slate-300 hover:text-white border border-transparent hover:border-slate-700/70 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-3.5 py-1.5 rounded-lg bg-[#0b0c10]/85 text-zinc-300 hover:text-[#f5e2ba] border border-transparent hover:border-[#d4af6a]/35 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               Skip Intro
             </button>

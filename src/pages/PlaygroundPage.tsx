@@ -89,10 +89,10 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
   return (
     <div className="space-y-6">
       <div className="pb-3 border-b border-[#d4af6a]/20">
-        <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">
           API Playground
         </h1>
-        <p className="text-sm text-slate-400 mt-1">
+        <p className="text-sm text-zinc-400 mt-1">
           Execute live REST calls against the PROMPTSHIELD gateway and inspect the JSON contract.
         </p>
       </div>
@@ -103,17 +103,17 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
           onSubmit={handleSend}
           className="xl:col-span-6 ps-card rounded-xl p-5 space-y-4"
         >
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#1d2c46]">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#262933]">
             <div className="flex items-center gap-2 font-mono text-xs">
-              <span className="px-2 py-0.5 rounded-md bg-[#2563eb] text-white font-semibold">
+              <span className="px-2 py-0.5 rounded-md bg-[#2453a8] text-white font-semibold">
                 POST
               </span>
-              <span className="text-[#f8e7c2] font-semibold">/api/v1/security/analyze</span>
+              <span className="text-[#f5e2ba] font-semibold">/api/v1/security/analyze</span>
             </div>
             <button
               type="button"
               onClick={handleCopyCurl}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-[#f8e7c2] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300 hover:text-[#f5e2ba] transition-colors"
             >
               {copiedCurl ? (
                 <>
@@ -133,7 +133,7 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
             <div className="flex-1 min-w-0">
               <label
                 htmlFor="pg-app-id"
-                className="block text-xs font-mono text-slate-400 mb-1"
+                className="block text-xs font-mono text-zinc-400 mb-1"
               >
                 applicationId
               </label>
@@ -142,7 +142,7 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
                 type="text"
                 value={applicationId}
                 onChange={(e) => setApplicationId(e.target.value)}
-                className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] px-3 py-2 font-mono text-xs text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
+                className="w-full rounded-lg border border-[#323642] bg-[#090a0d] px-3 py-2 font-mono text-xs text-zinc-100 focus:outline-none focus:border-[#d4af6a]/70"
               />
             </div>
 
@@ -173,7 +173,7 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
           </div>
 
           <div>
-            <label htmlFor="pg-prompt" className="block text-xs font-mono text-slate-400 mb-1">
+            <label htmlFor="pg-prompt" className="block text-xs font-mono text-zinc-400 mb-1">
               prompt
             </label>
             <textarea
@@ -181,15 +181,15 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
               rows={5}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] p-3 font-mono text-xs leading-relaxed text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
+              className="w-full rounded-lg border border-[#323642] bg-[#090a0d] p-3 font-mono text-xs leading-relaxed text-zinc-100 focus:outline-none focus:border-[#d4af6a]/70"
             />
           </div>
 
           <div>
-            <div className="text-xs font-medium text-slate-300 mb-1.5">
+            <div className="text-xs font-medium text-zinc-300 mb-1.5">
               Request JSON Preview
             </div>
-            <pre className="rounded-lg border border-[#1f304c] bg-[#060b14] p-3 font-mono text-[11px] text-slate-200 overflow-x-auto">
+            <pre className="rounded-lg border border-[#262933] bg-[#090a0d] p-3 font-mono text-[11px] text-zinc-200 overflow-x-auto">
               {JSON.stringify(requestPayload, null, 2)}
             </pre>
           </div>
@@ -227,14 +227,14 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
 
         {/* Response Viewer */}
         <div className="xl:col-span-6 ps-card rounded-xl p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1d2c46]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#262933]">
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
-              <span className="font-semibold text-[#f8e7c2] whitespace-nowrap">
+              <span className="font-semibold text-[#f5e2ba] whitespace-nowrap">
                 API Response
               </span>
               {httpStatus !== null && (
                 <>
-                  <span className="text-slate-600" aria-hidden="true">
+                  <span className="text-zinc-600" aria-hidden="true">
                     ·
                   </span>
                   <span
@@ -248,10 +248,10 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
               )}
               {clientLatencyMs !== null && (
                 <>
-                  <span className="text-slate-600" aria-hidden="true">
+                  <span className="text-zinc-600" aria-hidden="true">
                     ·
                   </span>
-                  <span className="font-mono text-slate-400 tabular-nums whitespace-nowrap">
+                  <span className="font-mono text-zinc-400 tabular-nums whitespace-nowrap">
                     Round-trip: {clientLatencyMs} ms
                     {responseBody ? ` (AI: ${responseBody.latencyMs} ms)` : ''}
                   </span>
@@ -281,7 +281,7 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
           </div>
 
           {!responseBody ? (
-            <div className="py-16 text-center space-y-2 text-slate-400">
+            <div className="py-16 text-center space-y-2 text-zinc-400">
               <Terminal className="w-7 h-7 mx-auto text-[#d4af6a]/75" />
               <p className="text-xs">
                 Click &ldquo;Send Request&rdquo; to execute the live firewall API and inspect the
@@ -289,7 +289,7 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
               </p>
             </div>
           ) : (
-            <pre className="rounded-xl border border-[#1f304c] bg-[#060b14] text-sky-200 p-4 font-mono text-xs overflow-x-auto max-h-[460px] leading-relaxed">
+            <pre className="rounded-xl border border-[#262933] bg-[#090a0d] text-sky-200 p-4 font-mono text-xs overflow-x-auto max-h-[460px] leading-relaxed">
               {JSON.stringify(
                 {
                   investigationId: responseBody.investigationId,
@@ -316,10 +316,10 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
       {/* API Contract Documentation */}
       <div className="ps-card rounded-xl p-5 space-y-4">
         <div>
-          <h2 className="text-sm font-semibold text-[#f8e7c2]">
+          <h2 className="text-sm font-semibold text-[#f5e2ba]">
             API Contract Specification
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-zinc-400 mt-0.5">
             Integrate PROMPTSHIELD as a synchronous pre-inference LLM guardrail in any backend pipeline.
           </p>
         </div>
@@ -327,7 +327,7 @@ export function PlaygroundPage({ onScanCreated }: PlaygroundPageProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
           <div className="space-y-2">
             <div className="font-semibold text-sky-400">Endpoint &amp; Request Schema</div>
-            <pre className="rounded-lg border border-[#1f304c] bg-[#060b14] p-3.5 font-mono text-slate-200 overflow-x-auto">
+            <pre className="rounded-lg border border-[#262933] bg-[#090a0d] p-3.5 font-mono text-zinc-200 overflow-x-auto">
 {`POST /api/v1/security/analyze
 Content-Type: application/json
 
@@ -339,7 +339,7 @@ Content-Type: application/json
           </div>
           <div className="space-y-2">
             <div className="font-semibold text-[#e5c787]">Standard Response Fields</div>
-            <pre className="rounded-lg border border-[#1f304c] bg-[#060b14] p-3.5 font-mono text-slate-200 overflow-x-auto">
+            <pre className="rounded-lg border border-[#262933] bg-[#090a0d] p-3.5 font-mono text-zinc-200 overflow-x-auto">
 {`{
   "riskScore": 92,
   "riskLevel": "LOW" | "MEDIUM" | "HIGH",

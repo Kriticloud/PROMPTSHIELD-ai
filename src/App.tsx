@@ -160,13 +160,7 @@ export default function App() {
   );
 
   return (
-    <div
-      className="min-h-screen flex bg-[#060a12] text-slate-100 relative overflow-x-clip"
-      style={{
-        backgroundImage:
-          'radial-gradient(ellipse 75% 42% at 55% 0%, rgba(212, 175, 106, 0.065) 0%, rgba(37, 99, 235, 0.045) 45%, transparent 78%)',
-      }}
-    >
+    <div className="min-h-screen flex ps-snakeskin-canvas text-zinc-100 relative overflow-x-clip">
       {vaultOpen && (
         <VaultLaunchGate open={vaultOpen} onEntered={() => setVaultOpen(false)} />
       )}

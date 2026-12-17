@@ -51,6 +51,108 @@ function detectSoftwareWebGl(): boolean {
   }
 }
 
+function drawSnakeScalesOnCtx(
+  ctx: CanvasRenderingContext2D,
+  size: number,
+  stepW: number,
+  stepH: number,
+  options: { highlightAlpha: number; seamColor: string; crestColor: string; baseColor: string; valleyColor: string },
+) {
+  const cols = Math.ceil(size / stepW) + 2;
+  const rows = Math.ceil(size / (stepH * 0.5)) + 3;
+  const hw = stepW * 0.53;
+  const hh = stepH * 0.58;
+
+  for (let row = -1; row < rows; row++) {
+    const cy = row * (stepH * 0.5);
+    const offsetX = row % 2 === 0 ? 0 : stepW * 0.5;
+    for (let col = -1; col < cols; col++) {
+      const cx = col * stepW + offsetX;
+      const grad = ctx.createLinearGradient(cx, cy - hh, cx, cy + hh);
+      grad.addColorStop(0, options.crestColor);
+      grad.addColorStop(0.55, options.baseColor);
+      grad.addColorStop(1, options.valleyColor);
+
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - hh);
+      ctx.bezierCurveTo(cx + hw * 0.65, cy - hh * 0.6, cx + hw, cy - hh * 0.12, cx + hw, cy + hh * 0.25);
+      ctx.bezierCurveTo(cx + hw, cy + hh * 0.68, cx + hw * 0.45, cy + hh * 0.92, cx, cy + hh);
+      ctx.bezierCurveTo(cx - hw * 0.45, cy + hh * 0.92, cx - hw, cy + hh * 0.68, cx - hw, cy + hh * 0.25);
+      ctx.bezierCurveTo(cx - hw, cy - hh * 0.12, cx - hw * 0.65, cy - hh * 0.6, cx, cy - hh);
+      ctx.closePath();
+
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = options.seamColor;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      if (options.highlightAlpha > 0) {
+        ctx.beginPath();
+        ctx.moveTo(cx - hw * 0.72, cy + hh * 0.1);
+        ctx.quadraticCurveTo(cx, cy - hh * 0.78, cx + hw * 0.72, cy + hh * 0.1);
+        ctx.strokeStyle = `rgba(212, 175, 106, ${options.highlightAlpha})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function createSnakeSkinTextures(maxAnisotropy: number): {
+  colorMap: THREE.CanvasTexture;
+  bumpMap: THREE.CanvasTexture;
+} {
+  const size = 512;
+
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = size;
+  colorCanvas.height = size;
+  const cCtx = colorCanvas.getContext('2d');
+  if (cCtx) {
+    cCtx.fillStyle = '#0c0e12';
+    cCtx.fillRect(0, 0, size, size);
+    drawSnakeScalesOnCtx(cCtx, size, 32, 28, {
+      highlightAlpha: 0.34,
+      seamColor: '#040507',
+      crestColor: '#2c313d',
+      baseColor: '#191c24',
+      valleyColor: '#0c0e13',
+    });
+  }
+
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = size;
+  bumpCanvas.height = size;
+  const bCtx = bumpCanvas.getContext('2d');
+  if (bCtx) {
+    bCtx.fillStyle = '#181818';
+    bCtx.fillRect(0, 0, size, size);
+    drawSnakeScalesOnCtx(bCtx, size, 32, 28, {
+      highlightAlpha: 0,
+      seamColor: '#050505',
+      crestColor: '#ffffff',
+      baseColor: '#a6a6a6',
+      valleyColor: '#2a2a2a',
+    });
+  }
+
+  const colorMap = new THREE.CanvasTexture(colorCanvas);
+  colorMap.colorSpace = THREE.SRGBColorSpace;
+  colorMap.wrapS = THREE.RepeatWrapping;
+  colorMap.wrapT = THREE.RepeatWrapping;
+  colorMap.repeat.set(3, 3);
+  colorMap.anisotropy = maxAnisotropy;
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(3, 3);
+  bumpMap.anisotropy = maxAnisotropy;
+
+  return { colorMap, bumpMap };
+}
+
 function createCircuitFloorTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const size = 1024;
   const canvas = document.createElement('canvas');
@@ -59,14 +161,25 @@ function createCircuitFloorTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
-    const bgGrad = ctx.createRadialGradient(size / 2, size / 2, 40, size / 2, size / 2, size * 0.56);
-    bgGrad.addColorStop(0, '#0b1e3d');
-    bgGrad.addColorStop(0.55, '#07142b');
-    bgGrad.addColorStop(1, '#040a18');
-    ctx.fillStyle = bgGrad;
+    ctx.fillStyle = '#090a0d';
     ctx.fillRect(0, 0, size, size);
 
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+    drawSnakeScalesOnCtx(ctx, size, 48, 38, {
+      highlightAlpha: 0.24,
+      seamColor: '#030406',
+      crestColor: '#212631',
+      baseColor: '#13161d',
+      valleyColor: '#08090c',
+    });
+
+    const vignette = ctx.createRadialGradient(size / 2, size / 2, 60, size / 2, size / 2, size * 0.56);
+    vignette.addColorStop(0, 'rgba(212, 175, 106, 0.05)');
+    vignette.addColorStop(0.65, 'rgba(12, 14, 18, 0.12)');
+    vignette.addColorStop(1, 'rgba(5, 6, 8, 0.52)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.strokeStyle = 'rgba(212, 175, 106, 0.11)';
     ctx.lineWidth = 1.5;
     const step = 64;
     for (let i = 0; i <= size; i += step) {
@@ -81,7 +194,7 @@ function createCircuitFloorTexture(maxAnisotropy: number): THREE.CanvasTexture {
       ctx.stroke();
     }
 
-    ctx.strokeStyle = 'rgba(96, 165, 250, 0.34)';
+    ctx.strokeStyle = 'rgba(71, 125, 227, 0.35)';
     ctx.lineWidth = 2.2;
     const traces = [
       [128, 512, 320, 512, 384, 448, 704, 448],
@@ -99,7 +212,7 @@ function createCircuitFloorTexture(maxAnisotropy: number): THREE.CanvasTexture {
       }
       ctx.stroke();
 
-      ctx.fillStyle = '#7dd3fc';
+      ctx.fillStyle = '#d4af6a';
       for (let idx = 0; idx < trace.length; idx += 2) {
         ctx.beginPath();
         ctx.arc(trace[idx], trace[idx + 1], 4, 0, Math.PI * 2);
@@ -112,7 +225,7 @@ function createCircuitFloorTexture(maxAnisotropy: number): THREE.CanvasTexture {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(2, 2);
+  texture.repeat.set(4, 3);
   texture.anisotropy = maxAnisotropy;
   return texture;
 }
@@ -176,10 +289,21 @@ function createHeaderSignTexture(maxAnisotropy: number): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
 
   if (ctx) {
+    ctx.fillStyle = '#0e1015';
+    ctx.fillRect(0, 0, width, height);
+
+    drawSnakeScalesOnCtx(ctx, width, 36, 30, {
+      highlightAlpha: 0.24,
+      seamColor: '#050608',
+      crestColor: '#252934',
+      baseColor: '#161920',
+      valleyColor: '#0c0e12',
+    });
+
     const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, '#0a1830');
-    grad.addColorStop(0.5, '#10264a');
-    grad.addColorStop(1, '#0a1830');
+    grad.addColorStop(0, 'rgba(18, 20, 26, 0.65)');
+    grad.addColorStop(0.5, 'rgba(30, 34, 44, 0.45)');
+    grad.addColorStop(1, 'rgba(18, 20, 26, 0.65)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
@@ -187,13 +311,13 @@ function createHeaderSignTexture(maxAnisotropy: number): THREE.CanvasTexture {
     ctx.lineWidth = 5;
     ctx.strokeRect(10, 10, width - 20, height - 20);
 
-    ctx.strokeStyle = 'rgba(96, 165, 250, 0.45)';
+    ctx.strokeStyle = 'rgba(71, 125, 227, 0.55)';
     ctx.lineWidth = 2;
     ctx.strokeRect(20, 20, width - 40, height - 40);
 
     ctx.shadowColor = '#d4af6a';
     ctx.shadowBlur = 16;
-    ctx.fillStyle = '#f8e7c2';
+    ctx.fillStyle = '#f5e2ba';
     ctx.font = '700 76px "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -214,9 +338,9 @@ function createRadialContactTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     const grad = ctx.createRadialGradient(size / 2, size / 2, 6, size / 2, size / 2, size / 2);
-    grad.addColorStop(0, 'rgba(2, 6, 23, 0.85)');
-    grad.addColorStop(0.65, 'rgba(2, 6, 23, 0.32)');
-    grad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+    grad.addColorStop(0, 'rgba(5, 6, 8, 0.85)');
+    grad.addColorStop(0.65, 'rgba(5, 6, 8, 0.32)');
+    grad.addColorStop(1, 'rgba(5, 6, 8, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, size, size);
   }
@@ -308,8 +432,8 @@ export function createFirewallScene(
   const height = Math.max(260, mountEl.clientHeight || 460);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x050d1d);
-  scene.fog = new THREE.FogExp2(0x050d1d, 0.042);
+  scene.background = new THREE.Color(0x0a0b0e);
+  scene.fog = new THREE.FogExp2(0x0a0b0e, 0.042);
 
   const initialAspect = width / height;
   const computeFov = (aspect: number) => (aspect < 1.05 ? 55 : aspect < 1.45 ? 46 : 40);
@@ -365,7 +489,7 @@ export function createFirewallScene(
   controls.addEventListener('start', onControlsStart);
 
   // 3-Point Studio Lighting + Warm Champagne / Sapphire Vault Contrast
-  const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x09111f, 0.9);
+  const hemiLight = new THREE.HemisphereLight(0xd4c4a8, 0x0b0c0e, 0.85);
   scene.add(hemiLight);
 
   const keyLight = new THREE.DirectionalLight(0xffe7b8, 2.35);
@@ -396,18 +520,19 @@ export function createFirewallScene(
 
   // Procedural Materials
   const floorTex = createCircuitFloorTexture(maxAniso);
+  const snakeTex = createSnakeSkinTextures(maxAniso);
   const curtainHexTex = createHexGridTexture('rgba(125, 211, 252, 0.72)', 'rgba(37, 99, 235, 0.24)', maxAniso);
   const shieldHexTex = createHexGridTexture('rgba(186, 230, 253, 0.85)', 'rgba(56, 189, 248, 0.26)', maxAniso);
   const signTex = createHeaderSignTexture(maxAniso);
   const contactTex = createRadialContactTexture();
-  disposables.push(floorTex, curtainHexTex, shieldHexTex, signTex, contactTex);
+  disposables.push(floorTex, snakeTex.colorMap, snakeTex.bumpMap, curtainHexTex, shieldHexTex, signTex, contactTex);
 
   const floorGeo = new THREE.PlaneGeometry(36, 24);
   floorGeo.rotateX(-Math.PI / 2);
   const floorMat = new THREE.MeshStandardMaterial({
     map: floorTex,
-    roughness: 0.42,
-    metalness: 0.38,
+    roughness: 0.44,
+    metalness: 0.36,
   });
   const floorMesh = new THREE.Mesh(floorGeo, floorMat);
   floorMesh.receiveShadow = true;
@@ -475,12 +600,15 @@ export function createFirewallScene(
   });
 
   const metalFrameMat = new THREE.MeshPhysicalMaterial({
-    color: 0x26354d,
-    metalness: 0.92,
-    roughness: 0.22,
-    anisotropy: 0.75,
-    emissive: new THREE.Color(0x3a2a12),
-    emissiveIntensity: 0.22,
+    color: 0x3b404c,
+    map: snakeTex.colorMap,
+    bumpMap: snakeTex.bumpMap,
+    bumpScale: 0.04,
+    metalness: 0.88,
+    roughness: 0.28,
+    anisotropy: 0.72,
+    emissive: new THREE.Color(0x3a2c14),
+    emissiveIntensity: 0.2,
   });
 
   const innerCrystalCoreMat = new THREE.MeshBasicMaterial({
