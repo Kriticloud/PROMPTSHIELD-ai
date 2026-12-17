@@ -161,6 +161,45 @@
   outline-offset: 2px;
 }
 
+/* Cyberpunk Audio Equalizer Bars (GPU transform-only) */
+@keyframes ps-eq-pulse-a {
+  0%, 100% { transform: scaleY(0.32); }
+  45% { transform: scaleY(0.95); }
+  75% { transform: scaleY(0.55); }
+}
+
+@keyframes ps-eq-pulse-b {
+  0%, 100% { transform: scaleY(0.65); }
+  35% { transform: scaleY(0.28); }
+  70% { transform: scaleY(1); }
+}
+
+@keyframes ps-eq-pulse-c {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(0.88); }
+  85% { transform: scaleY(0.3); }
+}
+
+.ps-eq-bar-1 {
+  transform-origin: bottom center;
+  animation: ps-eq-pulse-a 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ps-eq-bar-2 {
+  transform-origin: bottom center;
+  animation: ps-eq-pulse-b 0.88s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ps-eq-bar-3 {
+  transform-origin: bottom center;
+  animation: ps-eq-pulse-c 1.18s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ps-eq-bar-4 {
+  transform-origin: bottom center;
+  animation: ps-eq-pulse-b 0.96s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

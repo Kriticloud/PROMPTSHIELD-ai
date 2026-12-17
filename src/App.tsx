@@ -26,10 +26,12 @@ import {
   type SystemHealthStatus,
 } from './shared/security';
 import { AdminAuthModal } from './components/AdminAuthModal';
+import { CyberAudioControl } from './components/CyberAudioControl';
 import { InvestigationDrawer } from './components/InvestigationDrawer';
 import { Sidebar, type NavRoute } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { VaultLaunchGate } from './components/VaultLaunchGate';
+import { CyberAudioProvider, useCyberAudio } from './hooks/useCyberAudio';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -38,7 +40,8 @@ import { ScannerPage } from './pages/ScannerPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ThreatIntelligencePage } from './pages/ThreatIntelligencePage';
 
-export default function App() {
+function PromptShieldWorkspace() {
+  const { playSfx } = useCyberAudio();
   const [vaultOpen, setVaultOpen] = useState(true);
   const [activeRoute, setActiveRoute] = useState<NavRoute>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -103,14 +106,29 @@ export default function App() {
     }
   }, []);
 
-  const handleScanCreated = useCallback((newScan: ScanRecord) => {
-    setScans((prev) => {
-      const exists = prev.some((s) => s.id === newScan.id);
-      if (exists) return prev;
-      return [newScan, ...prev];
-    });
-    void fetchHealth().then(setHealth).catch(() => null);
-  }, []);
+  const handleScanCreated = useCallback(
+    (newScan: ScanRecord) => {
+      setScans((prev) => {
+        const exists = prev.some((s) => s.id === newScan.id);
+        if (exists) return prev;
+        return [newScan, ...prev];
+      });
+
+      if (newScan.analysis.decision === 'BLOCK' || newScan.analysis.riskLevel === 'HIGH') {
+        playSfx('breach');
+      } else if (
+        newScan.analysis.decision === 'REVIEW' ||
+        newScan.analysis.riskLevel === 'MEDIUM'
+      ) {
+        playSfx('threat');
+      } else if (newScan.source !== 'comparison') {
+        playSfx('firewall');
+      }
+
+      void fetchHealth().then(setHealth).catch(() => null);
+    },
+    [playSfx],
+  );
 
   const handleDeleteScan = useCallback(
     async (id: string) => {
@@ -136,33 +154,42 @@ export default function App() {
     await runWithAdminAuth(async () => {
       const nextScans = await resetDemoScansRequest();
       setScans(nextScans);
+      playSfx('firewall');
       void fetchHealth().then(setHealth).catch(() => null);
     });
-  }, [runWithAdminAuth]);
+  }, [playSfx, runWithAdminAuth]);
 
   const handleSaveSettings = useCallback(
     async (patch: Partial<SecurityPolicySettings>) => {
       await runWithAdminAuth(async () => {
         const updated = await updateSettingsRequest(patch);
         setSettings(updated);
+        playSfx('firewall');
         void fetchHealth().then(setHealth).catch(() => null);
       });
     },
-    [runWithAdminAuth],
+    [playSfx, runWithAdminAuth],
   );
 
   const handleRunEvaluation = useCallback(
     async (onProgress?: (completed: number, total: number) => void) => {
       const run = await runEvaluationRequest(evalCaseIds, onProgress);
       setEvaluations((prev) => [run, ...prev]);
+      playSfx('firewall');
     },
-    [evalCaseIds],
+    [evalCaseIds, playSfx],
   );
 
   return (
     <div className="min-h-screen flex ps-snakeskin-canvas text-zinc-100 relative overflow-x-clip">
       {vaultOpen && (
-        <VaultLaunchGate open={vaultOpen} onEntered={() => setVaultOpen(false)} />
+        <VaultLaunchGate
+          open={vaultOpen}
+          onEntered={() => {
+            setVaultOpen(false);
+            playSfx('firewall');
+          }}
+        />
       )}
 
       <Sidebar
@@ -192,7 +219,7 @@ export default function App() {
           onInspectScan={setInspectedScan}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-20 sm:pb-24 max-w-[1440px] w-full mx-auto">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeRoute}
@@ -266,6 +293,8 @@ export default function App() {
         </main>
       </div>
 
+      <CyberAudioControl />
+
       <InvestigationDrawer
         scan={inspectedScan}
         settings={settings}
@@ -284,6 +313,7 @@ export default function App() {
           }
         }}
         onAuthenticated={async () => {
+          playSfx('auth');
           setAdminModalOpen(false);
           const pending = pendingAdminRequest;
           setPendingAdminRequest(null);
@@ -297,5 +327,13 @@ export default function App() {
         }}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <CyberAudioProvider>
+      <PromptShieldWorkspace />
+    </CyberAudioProvider>
   );
 }

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { LockOpen, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
+import { useCyberAudio } from '../hooks/useCyberAudio';
 import { playVaultDoorOpenSound, type VaultSoundController } from '../utils/vaultAudio';
 
 interface VaultLaunchGateProps {
@@ -21,8 +22,8 @@ const DOORWAY_HEIGHT_PCT = ARCH_BOTTOM_PCT - ARCH_TOP_PCT; // 78.0%
 const HALF_DOOR_PCT = DOORWAY_WIDTH_PCT / 2; // 33.8%
 
 export function VaultLaunchGate({ open, onEntered }: VaultLaunchGateProps) {
+  const { muted, setMutedPreference } = useCyberAudio();
   const [phase, setPhase] = useState<DoorPhase>('closed');
-  const [muted, setMuted] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const soundRef = useRef<VaultSoundController | null>(null);
   const timersRef = useRef<number[]>([]);
@@ -545,7 +546,9 @@ export function VaultLaunchGate({ open, onEntered }: VaultLaunchGateProps) {
           <div className="flex items-center gap-3 text-xs text-zinc-200">
             <button
               type="button"
-              onClick={() => setMuted((m) => !m)}
+              data-cyber-audio-control="true"
+              data-audio-silent="true"
+              onClick={() => void setMutedPreference(!muted)}
               aria-pressed={muted}
               className="ps-btn-secondary px-3.5 py-1.5 cursor-pointer whitespace-nowrap shrink-0"
             >
