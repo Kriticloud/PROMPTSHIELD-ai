@@ -155,7 +155,7 @@ export function Topbar({
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 hud-panel rounded-lg shadow-2xl z-40 overflow-hidden">
+            <div className="absolute right-0 mt-2 w-[min(calc(100vw-2rem),24rem)] hud-panel rounded-lg shadow-2xl z-40 overflow-hidden">
               <div className="px-4 py-3 border-b border-slate-200/15 flex items-center justify-between bg-white">
                 <span className="text-xs font-mono uppercase tracking-[0.12em] font-bold text-[#0f172a]">
                   High-Risk Threat Feed

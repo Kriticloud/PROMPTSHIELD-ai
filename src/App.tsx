@@ -28,6 +28,7 @@ import {
 import { AdminAuthModal } from './components/AdminAuthModal';
 import { DoomsdayBackdrop } from './components/DoomsdayBackdrop';
 import { InvestigationDrawer } from './components/InvestigationDrawer';
+import { SecurityGate } from './components/SecurityGate';
 import { Sidebar, type NavRoute } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
 import { AnalyticsPage } from './pages/AnalyticsPage';
@@ -39,6 +40,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { ThreatIntelligencePage } from './pages/ThreatIntelligencePage';
 
 export default function App() {
+  const [showGate, setShowGate] = useState(true);
   const [activeRoute, setActiveRoute] = useState<NavRoute>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -160,6 +162,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex bg-[#f4f6f9] text-[#0f172a] relative overflow-x-clip">
+      {showGate && <SecurityGate holdDurationMs={2000} onComplete={() => setShowGate(false)} />}
       <DoomsdayBackdrop />
       <Sidebar
         activeRoute={activeRoute}
