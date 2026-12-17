@@ -177,23 +177,23 @@ function createHeaderSignTexture(maxAnisotropy: number): THREE.CanvasTexture {
 
   if (ctx) {
     const grad = ctx.createLinearGradient(0, 0, width, height);
-    grad.addColorStop(0, '#0c2347');
-    grad.addColorStop(0.5, '#123368');
-    grad.addColorStop(1, '#0c2347');
+    grad.addColorStop(0, '#0a1830');
+    grad.addColorStop(0.5, '#10264a');
+    grad.addColorStop(1, '#0a1830');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
 
-    ctx.strokeStyle = '#60a5fa';
+    ctx.strokeStyle = '#d4af6a';
     ctx.lineWidth = 5;
     ctx.strokeRect(10, 10, width - 20, height - 20);
 
-    ctx.strokeStyle = 'rgba(147, 197, 253, 0.35)';
+    ctx.strokeStyle = 'rgba(96, 165, 250, 0.45)';
     ctx.lineWidth = 2;
     ctx.strokeRect(20, 20, width - 40, height - 40);
 
-    ctx.shadowColor = '#60a5fa';
-    ctx.shadowBlur = 18;
-    ctx.fillStyle = '#f8fafc';
+    ctx.shadowColor = '#d4af6a';
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = '#f8e7c2';
     ctx.font = '700 76px "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -364,11 +364,11 @@ export function createFirewallScene(
   };
   controls.addEventListener('start', onControlsStart);
 
-  // 3-Point Studio Lighting + Warm/Cool Contrast
-  const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x09152b, 0.9);
+  // 3-Point Studio Lighting + Warm Champagne / Sapphire Vault Contrast
+  const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x09111f, 0.9);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff4e6, 2.3);
+  const keyLight = new THREE.DirectionalLight(0xffe7b8, 2.35);
   keyLight.position.set(5.5, 8.5, 6.2);
   keyLight.castShadow = !isSoftwareGl;
   keyLight.shadow.mapSize.set(1024, 1024);
@@ -475,10 +475,12 @@ export function createFirewallScene(
   });
 
   const metalFrameMat = new THREE.MeshPhysicalMaterial({
-    color: 0x1e3a5f,
+    color: 0x26354d,
     metalness: 0.92,
-    roughness: 0.2,
+    roughness: 0.22,
     anisotropy: 0.75,
+    emissive: new THREE.Color(0x3a2a12),
+    emissiveIntensity: 0.22,
   });
 
   const innerCrystalCoreMat = new THREE.MeshBasicMaterial({

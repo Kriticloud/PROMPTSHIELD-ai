@@ -71,31 +71,31 @@ export function Topbar({
   const aiOperational = health?.aiService === 'OPERATIONAL';
 
   return (
-    <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-6 shrink-0 relative z-20">
+    <header className="h-16 bg-[#080e1b] border-b border-[#1c2b45] px-4 sm:px-6 flex items-center justify-between gap-6 shrink-0 relative z-20 shadow-[inset_0_-1px_0_rgba(212,175,106,0.1)]">
       {/* Left: Mobile menu + Breadcrumb */}
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open navigation menu"
-          className="lg:hidden p-2 -ml-2 rounded-lg text-slate-500 hover:text-[#0b192c] hover:bg-slate-100 transition-colors"
+          className="lg:hidden p-2 -ml-2 rounded-lg text-slate-300 hover:text-[#f8e7c2] hover:bg-[#121e33] transition-colors"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-2 lg:hidden">
           <PromptShieldLogoMark className="w-6 h-6 shrink-0" />
-          <span className="font-bold text-sm tracking-tight text-[#0b192c] whitespace-nowrap">
+          <span className="font-bold text-sm tracking-wide text-[#f8e7c2] whitespace-nowrap">
             PROMPTSHIELD
           </span>
         </div>
 
         <nav aria-label="Breadcrumb" className="hidden lg:flex items-center gap-2 text-sm min-w-0">
-          <span className="text-slate-500 font-medium whitespace-nowrap">Workspace</span>
-          <span className="text-slate-300" aria-hidden="true">
+          <span className="text-slate-400 font-medium whitespace-nowrap">Vault Workspace</span>
+          <span className="text-[#d4af6a]/60" aria-hidden="true">
             /
           </span>
-          <span className="text-[#0b192c] font-semibold truncate">
+          <span className="text-[#f8e7c2] font-semibold truncate">
             {activeNav?.label ?? 'Overview'}
           </span>
         </nav>
@@ -106,15 +106,15 @@ export function Topbar({
         <button
           type="button"
           onClick={() => onNavigate('settings')}
-          className="hidden md:inline-flex items-center gap-2 text-xs font-medium text-slate-600 hover:text-[#0b192c] px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50/70 hover:bg-slate-100/80 transition-colors whitespace-nowrap shrink-0"
+          className="hidden md:inline-flex items-center gap-2 text-xs font-medium text-slate-300 hover:text-[#f8e7c2] px-3 py-1.5 rounded-lg border border-[#243654] bg-[#0d1626] hover:border-[#d4af6a]/45 transition-colors whitespace-nowrap shrink-0"
         >
           {aiOperational ? (
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
           ) : (
-            <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
           )}
           <span>{settings.environment}</span>
-          <span className="text-slate-300" aria-hidden="true">
+          <span className="text-slate-600" aria-hidden="true">
             ·
           </span>
           <span>
@@ -138,32 +138,32 @@ export function Topbar({
             }}
             aria-label={`Security alerts (${recentHighAlerts.length})`}
             aria-expanded={notifOpen}
-            className="relative inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-[#0b192c] hover:bg-slate-50 transition-colors"
+            className="relative inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg border border-[#243654] bg-[#0d1626] text-slate-300 hover:text-[#f8e7c2] hover:border-[#d4af6a]/45 transition-colors"
           >
             <Bell className="w-4 h-4" />
             {recentHighAlerts.length > 0 && (
-              <span className="text-[11px] font-mono font-semibold tabular-nums text-red-600">
+              <span className="text-[11px] font-mono font-semibold tabular-nums text-red-400">
                 {recentHighAlerts.length}
               </span>
             )}
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-slate-200 rounded-xl shadow-lg z-40 overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
-                <span className="text-xs font-semibold text-[#0b192c]">
+            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#0d1626] border border-[#273a5c] rounded-xl shadow-2xl z-40 overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#1d2c46] flex items-center justify-between bg-[#09111f]">
+                <span className="text-xs font-semibold text-[#f8e7c2]">
                   High-Risk Threat Feed
                 </span>
-                <span className="text-xs font-mono text-red-600 tabular-nums">
+                <span className="text-xs font-mono text-red-400 tabular-nums">
                   {recentHighAlerts.length} active
                 </span>
               </div>
               {recentHighAlerts.length === 0 ? (
-                <div className="p-4 text-xs text-slate-500">
+                <div className="p-4 text-xs text-slate-400">
                   No high-risk or blocked prompts recorded yet.
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                <div className="divide-y divide-[#1a2842] max-h-80 overflow-y-auto">
                   {recentHighAlerts.map((alert) => (
                     <button
                       key={alert.id}
@@ -172,19 +172,19 @@ export function Topbar({
                         setNotifOpen(false);
                         onInspectScan(alert);
                       }}
-                      className="w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors flex items-start gap-3"
+                      className="w-full text-left px-4 py-3 hover:bg-[#132038] transition-colors flex items-start gap-3"
                     >
-                      <ShieldAlert className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                      <ShieldAlert className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-semibold text-[#0b192c] truncate">
+                          <span className="font-semibold text-slate-100 truncate">
                             {THREAT_CATEGORY_LABELS[alert.analysis.classification]}
                           </span>
-                          <span className="font-mono tabular-nums text-red-600 font-semibold shrink-0">
+                          <span className="font-mono tabular-nums text-red-400 font-semibold shrink-0">
                             {alert.analysis.riskScore}/100
                           </span>
                         </div>
-                        <p className="text-xs text-slate-600 truncate mt-0.5">{alert.prompt}</p>
+                        <p className="text-xs text-slate-400 truncate mt-0.5">{alert.prompt}</p>
                         <div className="text-[11px] text-slate-500 font-mono mt-1">
                           {alert.id} · {alert.applicationId}
                         </div>
@@ -193,14 +193,14 @@ export function Topbar({
                   ))}
                 </div>
               )}
-              <div className="px-4 py-2.5 border-t border-slate-100 bg-slate-50/70">
+              <div className="px-4 py-2.5 border-t border-[#1d2c46] bg-[#09111f]">
                 <button
                   type="button"
                   onClick={() => {
                     setNotifOpen(false);
                     onNavigate('history');
                   }}
-                  className="text-xs font-semibold text-[#2563eb] hover:underline"
+                  className="text-xs font-semibold text-sky-400 hover:text-sky-300 hover:underline"
                 >
                   View all investigation records →
                 </button>
@@ -218,24 +218,24 @@ export function Topbar({
               setNotifOpen(false);
             }}
             aria-expanded={profileOpen}
-            className="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition-colors text-xs whitespace-nowrap shrink-0"
+            className="flex items-center gap-2 pl-2 pr-2.5 py-1.5 rounded-lg border border-[#243654] bg-[#0d1626] hover:border-[#d4af6a]/45 transition-colors text-xs whitespace-nowrap shrink-0"
           >
-            <span className="w-6 h-6 rounded-md bg-[#eff6ff] text-[#2563eb] flex items-center justify-center shrink-0">
+            <span className="w-6 h-6 rounded-md bg-[#162542] border border-[#d4af6a]/35 text-[#e5c787] flex items-center justify-center shrink-0">
               <User className="w-3.5 h-3.5" />
             </span>
-            <span className="hidden sm:inline font-semibold text-[#0b192c]">
+            <span className="hidden sm:inline font-semibold text-slate-100">
               Security Lead
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+            <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
           </button>
 
           {profileOpen && (
-            <div className="absolute right-0 mt-2 w-60 bg-white border border-slate-200 rounded-xl shadow-lg z-40 py-2">
-              <div className="px-4 py-2 border-b border-slate-100">
-                <div className="text-xs font-semibold text-[#0b192c]">
+            <div className="absolute right-0 mt-2 w-60 bg-[#0d1626] border border-[#273a5c] rounded-xl shadow-2xl z-40 py-2">
+              <div className="px-4 py-2 border-b border-[#1d2c46]">
+                <div className="text-xs font-semibold text-[#f8e7c2]">
                   Security Operations
                 </div>
-                <div className="text-[11px] text-slate-500 truncate mt-0.5">{settings.appName}</div>
+                <div className="text-[11px] text-slate-400 truncate mt-0.5">{settings.appName}</div>
               </div>
               <button
                 type="button"
@@ -243,7 +243,7 @@ export function Topbar({
                   setProfileOpen(false);
                   onNavigate('scanner');
                 }}
-                className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-[#2563eb] transition-colors"
+                className="w-full text-left px-4 py-2 text-xs text-slate-300 hover:bg-[#132038] hover:text-[#f8e7c2] transition-colors"
               >
                 Open AI Threat Scanner
               </button>
@@ -253,7 +253,7 @@ export function Topbar({
                   setProfileOpen(false);
                   onNavigate('playground');
                 }}
-                className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-[#2563eb] transition-colors"
+                className="w-full text-left px-4 py-2 text-xs text-slate-300 hover:bg-[#132038] hover:text-[#f8e7c2] transition-colors"
               >
                 Test REST API Contract
               </button>
@@ -263,7 +263,7 @@ export function Topbar({
                   setProfileOpen(false);
                   onNavigate('settings');
                 }}
-                className="w-full text-left px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-[#2563eb] transition-colors"
+                className="w-full text-left px-4 py-2 text-xs text-slate-300 hover:bg-[#132038] hover:text-[#f8e7c2] transition-colors"
               >
                 Firewall Policy Settings
               </button>

@@ -72,7 +72,7 @@ export function AdminAuthModal({ open, onClose, onAuthenticated }: AdminAuthModa
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b192c]/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#03060c]/80 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="admin-auth-title"
@@ -80,17 +80,17 @@ export function AdminAuthModal({ open, onClose, onAuthenticated }: AdminAuthModa
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden text-[#0b192c]">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+      <div className="w-full max-w-md bg-[#0b1322] border border-[#243656] rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.85)] overflow-hidden text-slate-100">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#d4af6a]/20 bg-[#080f1b]">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#eff6ff] border border-blue-100 text-[#2563eb] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-[#142038] border border-[#d4af6a]/40 text-[#e5c787] flex items-center justify-center">
               <Lock className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="admin-auth-title" className="text-sm font-semibold text-[#0b192c]">
+              <h2 id="admin-auth-title" className="text-sm font-semibold text-[#f8e7c2]">
                 {needsClaim ? 'Initialize Gateway Admin' : 'Administrator Authorization'}
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-400">
                 Required for policy updates and dataset mutations
               </p>
             </div>
@@ -99,7 +99,7 @@ export function AdminAuthModal({ open, onClose, onAuthenticated }: AdminAuthModa
             type="button"
             onClick={onClose}
             aria-label="Close authentication dialog"
-            className="p-1.5 rounded-lg text-slate-500 hover:text-[#0b192c] hover:bg-slate-200/60 transition-colors"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-[#17253e] transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -107,13 +107,13 @@ export function AdminAuthModal({ open, onClose, onAuthenticated }: AdminAuthModa
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {loadingStatus ? (
-            <div className="py-6 flex items-center justify-center gap-2 text-xs text-slate-500">
-              <Loader2 className="w-4 h-4 animate-spin text-[#2563eb]" />
+            <div className="py-6 flex items-center justify-center gap-2 text-xs text-slate-400">
+              <Loader2 className="w-4 h-4 animate-spin text-[#e5c787]" />
               <span>Checking gateway authorization status...</span>
             </div>
           ) : (
             <>
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 {needsClaim
                   ? 'No administrative passcode has been claimed yet. Create an operator passcode (minimum 8 characters) to unlock policy configuration and dataset controls.'
                   : 'Enter your gateway administrative passcode to authorize policy and dataset modifications for this session.'}
@@ -122,7 +122,7 @@ export function AdminAuthModal({ open, onClose, onAuthenticated }: AdminAuthModa
               <div>
                 <label
                   htmlFor="admin-passcode-input"
-                  className="block text-xs font-medium text-slate-700 mb-1.5"
+                  className="block text-xs font-medium text-slate-300 mb-1.5"
                 >
                   {needsClaim ? 'New Admin Passcode' : 'Admin Passcode'}
                 </label>
@@ -133,7 +133,7 @@ export function AdminAuthModal({ open, onClose, onAuthenticated }: AdminAuthModa
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0b192c] placeholder:text-slate-400 focus:outline-none focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/20"
+                  className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#d4af6a]/70 focus:ring-2 focus:ring-[#d4af6a]/20"
                 />
               </div>
 
@@ -141,7 +141,7 @@ export function AdminAuthModal({ open, onClose, onAuthenticated }: AdminAuthModa
                 <div>
                   <label
                     htmlFor="admin-passcode-confirm"
-                    className="block text-xs font-medium text-slate-700 mb-1.5"
+                    className="block text-xs font-medium text-slate-300 mb-1.5"
                   >
                     Confirm Passcode
                   </label>
@@ -152,7 +152,7 @@ export function AdminAuthModal({ open, onClose, onAuthenticated }: AdminAuthModa
                     value={confirmPasscode}
                     onChange={(e) => setConfirmPasscode(e.target.value)}
                     placeholder="Re-enter passcode"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-[#0b192c] placeholder:text-slate-400 focus:outline-none focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/20"
+                    className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#d4af6a]/70 focus:ring-2 focus:ring-[#d4af6a]/20"
                   />
                 </div>
               )}
@@ -160,9 +160,9 @@ export function AdminAuthModal({ open, onClose, onAuthenticated }: AdminAuthModa
               {error && (
                 <div
                   role="alert"
-                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 flex items-center gap-2 text-xs text-red-900"
+                  className="rounded-lg border border-red-500/35 bg-red-500/12 px-3 py-2 flex items-center gap-2 text-xs text-red-200"
                 >
-                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
                   <span>{error}</span>
                 </div>
               )}

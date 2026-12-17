@@ -57,35 +57,35 @@ export function PromptShieldLogoMark({ className = 'w-8 h-8' }: { className?: st
     >
       <path
         d="M18 2.5L4.5 8V17.4C4.5 25.4 10.2 31.8 18 33.6C25.8 31.8 31.5 25.4 31.5 17.4V8L18 2.5Z"
-        fill="#0b192c"
-        stroke="#3b82f6"
+        fill="#080f1d"
+        stroke="#d4af6a"
         strokeWidth="1.6"
       />
       <path
         d="M18 6.2L8.2 10.2V17.2C8.2 23.1 12.3 27.9 18 29.5C23.7 27.9 27.8 23.1 27.8 17.2V10.2L18 6.2Z"
         fill="#1e3a8a"
-        fillOpacity="0.45"
+        fillOpacity="0.48"
         stroke="#60a5fa"
-        strokeOpacity="0.55"
+        strokeOpacity="0.65"
         strokeWidth="1"
       />
       <path
         d="M14 13.5L10.8 17.5L14 21.5"
-        stroke="#60a5fa"
+        stroke="#e5c787"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M22 13.5L25.2 17.5L22 21.5"
-        stroke="#60a5fa"
+        stroke="#e5c787"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <path
         d="M19.4 12.5L16.6 22.5"
-        stroke="#ffffff"
+        stroke="#7dd3fc"
         strokeWidth="1.8"
         strokeLinecap="round"
       />
@@ -102,17 +102,17 @@ export function Sidebar({
   onReplayVault,
 }: SidebarProps) {
   const navContent = (
-    <div className="flex flex-col h-full bg-[#0b192c] text-slate-100 w-64 shrink-0 border-r border-[#1a2f4b]">
+    <div className="flex flex-col h-full bg-[#070c17] text-slate-100 w-64 shrink-0 border-r border-[#1b2a44]">
       {/* Brand Header */}
-      <div className="flex items-center justify-between px-5 h-16 border-b border-[#1a2f4b] shrink-0">
+      <div className="flex items-center justify-between px-5 h-16 border-b border-[#d4af6a]/20 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <PromptShieldLogoMark className="w-8 h-8 shrink-0" />
           <div className="min-w-0">
-            <div className="font-bold text-[15px] tracking-tight text-white leading-none whitespace-nowrap">
+            <div className="font-bold text-[15px] tracking-wide text-[#f8e7c2] leading-none whitespace-nowrap">
               PROMPTSHIELD
             </div>
             <div className="text-[11px] text-slate-400 mt-1 whitespace-nowrap">
-              LLM Security Gateway
+              LLM Security Vault
             </div>
           </div>
         </div>
@@ -142,13 +142,13 @@ export function Sidebar({
               aria-current={isActive ? 'page' : undefined}
               className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-[13.5px] font-medium transition-colors text-left whitespace-nowrap shrink-0 ${
                 isActive
-                  ? 'bg-[#2563eb] text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white hover:bg-white/[0.06]'
+                  ? 'bg-[#2563eb] text-white border border-blue-400/50 shadow-sm'
+                  : 'text-slate-300 border border-transparent hover:text-[#f8e7c2] hover:bg-[#0e182b]'
               }`}
             >
               <Icon
                 className={`w-4 h-4 shrink-0 ${
-                  isActive ? 'text-white' : 'text-slate-400'
+                  isActive ? 'text-white' : 'text-[#d4af6a]/75'
                 }`}
               />
               <span className="truncate">{item.label}</span>
@@ -158,10 +158,10 @@ export function Sidebar({
       </nav>
 
       {/* Active Policy Threshold Summary */}
-      <div className="m-3 p-4 rounded-xl bg-[#10233d] border border-[#1e3a5f] space-y-3 text-xs">
+      <div className="m-3 p-4 rounded-xl bg-[#0c1526] border border-[#1f314f] shadow-[inset_0_1px_0_rgba(212,175,106,0.14)] space-y-3 text-xs">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-slate-100 font-semibold">
-            <Activity className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+          <div className="flex items-center gap-2 text-[#f8e7c2] font-semibold">
+            <Activity className="w-3.5 h-3.5 text-[#d4af6a] shrink-0" />
             <span>Active Policy</span>
           </div>
           <span className="text-[11px] font-mono text-sky-300">
@@ -169,7 +169,7 @@ export function Sidebar({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-[#1e3a5f] text-[11px] tabular-nums">
+        <div className="grid grid-cols-2 gap-3 pt-2.5 border-t border-[#1e2e49] text-[11px] tabular-nums">
           <div>
             <div className="text-slate-400">Review ≥ {settings.mediumRiskThreshold}</div>
             <div className="font-mono font-semibold text-amber-300 mt-0.5">
@@ -191,7 +191,7 @@ export function Sidebar({
               onCloseMobile();
               onReplayVault();
             }}
-            className="w-full flex items-center justify-center gap-2 pt-2.5 border-t border-[#1e3a5f] text-[11px] font-medium text-sky-300 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="w-full flex items-center justify-center gap-2 pt-2.5 border-t border-[#1e2e49] text-[11px] font-medium text-[#e5c787] hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <DoorOpen className="w-3.5 h-3.5" />
             <span>Replay Vault Door</span>
@@ -207,7 +207,7 @@ export function Sidebar({
 
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-50 flex lg:hidden bg-[#0b192c]/70"
+          className="fixed inset-0 z-50 flex lg:hidden bg-[#03060c]/80"
           onClick={(e) => {
             if (e.target === e.currentTarget) onCloseMobile();
           }}

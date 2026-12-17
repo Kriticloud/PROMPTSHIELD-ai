@@ -94,7 +94,7 @@ export function Firewall3DViewport({ scans, settings }: Firewall3DViewportProps)
     <section
       data-testid="firewall-3d-viewport"
       aria-label="Interactive 3D PROMPTSHIELD Firewall Architecture"
-      className="relative w-full h-[390px] sm:h-[440px] lg:h-[470px] rounded-xl overflow-hidden border border-slate-200 bg-[#050d1d] shadow-sm"
+      className="relative w-full h-[390px] sm:h-[440px] lg:h-[470px] rounded-xl overflow-hidden border border-[#22334f] bg-[#050a16] shadow-[inset_0_1px_0_rgba(212,175,106,0.18),0_16px_40px_-18px_rgba(0,0,0,0.9)]"
     >
       {/* Dedicated isolated WebGL canvas mount */}
       <div ref={canvasMountRef} className="absolute inset-0 w-full h-full" />
@@ -121,7 +121,7 @@ export function Firewall3DViewport({ scans, settings }: Firewall3DViewportProps)
 
       {/* Top-Left Minimal Spec & Posture Readout (Clean unboxed typography) */}
       <div className="pointer-events-none absolute top-3.5 left-4 sm:top-4 sm:left-5 z-10 flex flex-col gap-0.5 max-w-[90%]">
-        <div className="flex items-center gap-2 text-[11px] sm:text-xs font-medium text-sky-300/90 whitespace-nowrap">
+        <div className="flex items-center gap-2 text-[11px] sm:text-xs font-medium text-[#e5c787]/95 whitespace-nowrap">
           <span className="hidden sm:inline">Pre-Inference Perimeter Simulation</span>
           <span className="sm:hidden">Perimeter Simulation</span>
           <span aria-hidden="true">·</span>
@@ -147,28 +147,28 @@ export function Firewall3DViewport({ scans, settings }: Firewall3DViewportProps)
           onClick={() => setControlsCollapsed((v) => !v)}
           aria-expanded={!controlsCollapsed}
           aria-label={controlsCollapsed ? 'Show 3D simulation controls' : 'Hide 3D simulation controls'}
-          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-t-lg bg-[#0b192c]/95 border border-b-0 border-slate-700/80 text-[10.5px] font-medium text-slate-200 hover:text-white transition-colors whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-t-lg bg-[#080f1d]/95 border border-b-0 border-[#283b5c] text-[10.5px] font-medium text-[#e5c787] hover:text-white transition-colors whitespace-nowrap shrink-0"
         >
           {controlsCollapsed ? (
             <>
-              <ChevronUp className="w-3 h-3 text-sky-400" />
+              <ChevronUp className="w-3 h-3 text-[#d4af6a]" />
               <span>Show Controls</span>
             </>
           ) : (
             <>
-              <ChevronDown className="w-3 h-3 text-sky-400" />
+              <ChevronDown className="w-3 h-3 text-[#d4af6a]" />
               <span>Hide Controls</span>
             </>
           )}
         </button>
 
         {!controlsCollapsed && (
-          <div className="flex flex-wrap md:flex-nowrap items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#0b192c]/95 border border-slate-700/80 shadow-xl">
+          <div className="flex flex-wrap md:flex-nowrap items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#080f1d]/95 border border-[#283b5c] shadow-[inset_0_1px_0_rgba(212,175,106,0.16),0_12px_28px_rgba(0,0,0,0.75)]">
             {/* Traffic Mode Segmented Control */}
             <div
               role="group"
               aria-label="Simulation traffic mode"
-              className="inline-flex items-center p-0.5 rounded-lg bg-[#061022] border border-slate-800 shrink-0"
+              className="inline-flex items-center p-0.5 rounded-lg bg-[#050a14] border border-[#1d2c46] shrink-0"
             >
               {(
                 [

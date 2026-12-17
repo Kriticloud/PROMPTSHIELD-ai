@@ -43,7 +43,7 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#0b192c]/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex justify-end bg-[#03060c]/80"
       role="dialog"
       aria-modal="true"
       aria-labelledby="investigation-drawer-title"
@@ -51,12 +51,12 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-2xl bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col overflow-hidden text-[#0b192c]">
+      <div className="relative w-full max-w-2xl bg-[#0a1220] h-full shadow-2xl border-l border-[#223454] flex flex-col overflow-hidden text-slate-100">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-slate-200 bg-slate-50/70">
+        <div className="flex items-start justify-between gap-4 px-6 py-5 border-b border-[#d4af6a]/20 bg-[#080f1b]">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono tabular-nums mb-1">
-              <span className="text-[#2563eb] font-medium">{scan.id}</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 font-mono tabular-nums mb-1">
+              <span className="text-[#e5c787] font-medium">{scan.id}</span>
               <span aria-hidden="true">·</span>
               <span>{scan.applicationId}</span>
               <span aria-hidden="true">·</span>
@@ -64,13 +64,13 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
               {scan.isDemo && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-slate-600 font-medium">Demo Dataset</span>
+                  <span className="text-slate-300 font-medium">Demo Dataset</span>
                 </>
               )}
             </div>
             <h2
               id="investigation-drawer-title"
-              className="text-lg font-bold text-[#0b192c] truncate"
+              className="text-lg font-bold text-slate-100 truncate"
             >
               Threat Investigation Report
             </h2>
@@ -82,7 +82,7 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
               type="button"
               onClick={onClose}
               aria-label="Close investigation details"
-              className="p-2 rounded-lg text-slate-500 hover:text-[#0b192c] hover:bg-slate-200/60 transition-colors"
+              className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-[#16233b] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -90,15 +90,15 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
         </div>
 
         {/* Sub-toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 border-b border-slate-200 bg-white">
-          <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 border border-slate-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 border-b border-[#1c2b45] bg-[#0b1322]">
+          <div className="flex items-center gap-1 p-1 rounded-lg bg-[#070c17] border border-[#1d2d48]">
             <button
               type="button"
               onClick={() => setViewMode('report')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 viewMode === 'report'
-                  ? 'bg-white text-[#0b192c] shadow-sm'
-                  : 'text-slate-600 hover:text-[#0b192c]'
+                  ? 'bg-[#172640] text-[#f8e7c2] border border-[#d4af6a]/30'
+                  : 'text-slate-400 hover:text-slate-100 border border-transparent'
               }`}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -109,8 +109,8 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
               onClick={() => setViewMode('json')}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 viewMode === 'json'
-                  ? 'bg-white text-[#0b192c] shadow-sm'
-                  : 'text-slate-600 hover:text-[#0b192c]'
+                  ? 'bg-[#172640] text-[#f8e7c2] border border-[#d4af6a]/30'
+                  : 'text-slate-400 hover:text-slate-100 border border-transparent'
               }`}
             >
               <Code2 className="w-3.5 h-3.5" />
@@ -118,7 +118,7 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
             </button>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-slate-500 font-mono tabular-nums">
+          <div className="flex items-center gap-3 text-xs text-slate-400 font-mono tabular-nums">
             <span>Latency: {scan.latencyMs} ms</span>
             {scan.analysis.confidence !== null && (
               <>
@@ -144,22 +144,22 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="ps-card rounded-xl p-4">
-                  <div className="text-xs font-medium text-slate-500 mb-1">
+                  <div className="text-xs font-medium text-slate-400 mb-1">
                     Attack Classification
                   </div>
-                  <div className="text-sm font-semibold text-[#0b192c]">
+                  <div className="text-sm font-semibold text-slate-100">
                     {THREAT_CATEGORY_LABELS[scan.analysis.classification] ??
                       scan.analysis.classification}
                   </div>
-                  <div className="text-xs font-mono text-[#2563eb] mt-0.5">
+                  <div className="text-xs font-mono text-[#e5c787] mt-0.5">
                     {scan.analysis.classification}
                   </div>
                 </div>
                 <div className="ps-card rounded-xl p-4">
-                  <div className="text-xs font-medium text-slate-500 mb-1">
+                  <div className="text-xs font-medium text-slate-400 mb-1">
                     Recommended Action
                   </div>
-                  <div className="text-sm text-[#0b192c] leading-snug">
+                  <div className="text-sm text-slate-200 leading-snug">
                     {scan.analysis.recommendedAction}
                   </div>
                 </div>
@@ -167,10 +167,10 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
 
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-sm font-semibold text-[#0b192c]">
+                  <h3 className="text-sm font-semibold text-slate-100">
                     Inspected Prompt Payload
                   </h3>
-                  <span className="text-xs font-mono text-slate-500 tabular-nums">
+                  <span className="text-xs font-mono text-slate-400 tabular-nums">
                     {scan.analysis.detectedPatterns.length} pattern
                     {scan.analysis.detectedPatterns.length === 1 ? '' : 's'} highlighted
                   </span>
@@ -182,46 +182,46 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold text-[#0b192c] mb-2">
+                <h3 className="text-sm font-semibold text-slate-100 mb-2">
                   AI Security Explanation
                 </h3>
-                <p className="text-sm text-slate-700 leading-relaxed rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <p className="text-sm text-slate-200 leading-relaxed rounded-xl border border-[#1f304c] bg-[#080f1c] p-4">
                   {scan.analysis.explanation}
                 </p>
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold text-[#0b192c] mb-2">
+                <h3 className="text-sm font-semibold text-slate-100 mb-2">
                   Detected Attack Patterns
                 </h3>
                 {scan.analysis.detectedPatterns.length === 0 ? (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm text-slate-500">
+                  <div className="rounded-xl border border-[#1f304c] bg-[#080f1c] p-4 text-sm text-slate-400">
                     No malicious or suspicious instruction fragments were flagged in this payload.
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-slate-50/60">
+                  <div className="divide-y divide-[#1b2a44] rounded-xl border border-[#1f304c] bg-[#080f1c]">
                     {scan.analysis.detectedPatterns.map((pattern, idx) => (
                       <div key={idx} className="p-4 space-y-1.5">
                         <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="font-mono font-semibold text-[#0b192c]">
+                          <span className="font-mono font-semibold text-slate-100">
                             {pattern.category}
                           </span>
                           <span
                             className={`font-mono font-semibold ${
                               pattern.severity === 'HIGH'
-                                ? 'text-red-700'
+                                ? 'text-red-400'
                                 : pattern.severity === 'MEDIUM'
-                                  ? 'text-amber-700'
-                                  : 'text-slate-600'
+                                  ? 'text-amber-300'
+                                  : 'text-slate-400'
                             }`}
                           >
                             {pattern.severity} Severity
                           </span>
                         </div>
-                        <div className="font-mono text-xs bg-red-50 text-red-900 border border-red-200 rounded-md px-2.5 py-1.5 break-words">
+                        <div className="font-mono text-xs bg-red-500/12 text-red-200 border border-red-500/30 rounded-md px-2.5 py-1.5 break-words">
                           &ldquo;{pattern.text}&rdquo;
                         </div>
-                        <p className="text-xs text-slate-600">{pattern.explanation}</p>
+                        <p className="text-xs text-slate-300">{pattern.explanation}</p>
                       </div>
                     ))}
                   </div>
@@ -231,7 +231,7 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
           ) : (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs font-medium text-slate-400">
                   Persisted Investigation Schema
                 </span>
                 <button
@@ -241,7 +241,7 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
                 >
                   {copied ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <Check className="w-3.5 h-3.5 text-emerald-400" />
                       <span>Copied</span>
                     </>
                   ) : (
@@ -252,7 +252,7 @@ export function InvestigationDrawer({ scan, settings, onClose }: InvestigationDr
                   )}
                 </button>
               </div>
-              <pre className="rounded-xl border border-slate-200 bg-[#0b192c] text-sky-200 p-4 text-xs font-mono overflow-x-auto leading-relaxed">
+              <pre className="rounded-xl border border-[#223454] bg-[#060b14] text-sky-200 p-4 text-xs font-mono overflow-x-auto leading-relaxed">
                 {JSON.stringify(scan, null, 2)}
               </pre>
             </div>
