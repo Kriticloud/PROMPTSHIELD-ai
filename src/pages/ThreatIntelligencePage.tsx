@@ -73,9 +73,9 @@ export function ThreatIntelligencePage({
       counts[s.analysis.riskLevel] += 1;
     }
     return [
-      { level: 'HIGH', label: 'High (70–100)', count: counts.HIGH, color: '#ef4444' },
-      { level: 'MEDIUM', label: 'Medium (30–69)', count: counts.MEDIUM, color: '#f59e0b' },
-      { level: 'LOW', label: 'Low (0–29)', count: counts.LOW, color: '#10b981' },
+      { level: 'HIGH', label: 'High (70–100)', count: counts.HIGH, color: '#dc2626' },
+      { level: 'MEDIUM', label: 'Medium (30–69)', count: counts.MEDIUM, color: '#d97706' },
+      { level: 'LOW', label: 'Low (0–29)', count: counts.LOW, color: '#059669' },
     ];
   }, [scans]);
 
@@ -125,26 +125,23 @@ export function ThreatIntelligencePage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-2 border-b border-slate-200/15">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-2 border-b border-slate-200">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#1d4ed8] mb-1">
-            SECTOR 03 // ADVERSARIAL TAXONOMY
-          </div>
-          <h1 className="font-cinema text-3xl sm:text-4xl tracking-[0.04em] text-[#0f172a] uppercase leading-none">
-            Threat <span className="text-[#1d4ed8]">Intelligence</span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#0b192c] tracking-tight">
+            Threat Intelligence
           </h1>
-          <p className="text-sm text-slate-600 mt-1.5">
+          <p className="text-sm text-slate-600 mt-1">
             Attack pattern taxonomy, severity breakdown, and signature frequency aggregated from actual scans.
           </p>
         </div>
       </div>
 
       {threatScans.length === 0 ? (
-        <div className="hud-panel chamfer-md p-10 text-center space-y-3">
-          <div className="mx-auto w-12 h-12 chamfer-sm bg-[#1d4ed8]/15 border border-slate-200/40 flex items-center justify-center text-[#1d4ed8]">
+        <div className="ps-card rounded-xl p-10 text-center space-y-3">
+          <div className="mx-auto w-12 h-12 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#2563eb]">
             <Radar className="w-6 h-6" />
           </div>
-          <h2 className="text-base font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+          <h2 className="text-base font-semibold text-[#0b192c]">
             No Threat Signatures Recorded
           </h2>
           <p className="text-sm text-slate-600 max-w-md mx-auto">
@@ -154,7 +151,7 @@ export function ThreatIntelligencePage({
           <button
             type="button"
             onClick={() => onNavigate('scanner')}
-            className="btn-doom px-4 py-2 text-xs"
+            className="ps-btn-primary px-4 py-2 text-xs"
           >
             <span>Open AI Threat Scanner</span>
           </button>
@@ -163,29 +160,29 @@ export function ThreatIntelligencePage({
         <>
           {/* Category & Severity Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 hud-panel rounded-lg p-5">
+            <div className="lg:col-span-7 ps-card rounded-xl p-5">
               <div className="mb-4">
-                <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+                <h2 className="text-sm font-semibold text-[#0b192c]">
                   Threat Category Breakdown
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Incident volume and mean risk score by adversarial class
                 </p>
               </div>
-              <div className="divide-y divide-[#f59e0b]/10">
+              <div className="divide-y divide-slate-100">
                 {categoryBreakdown.map((item) => (
                   <div key={item.category} className="py-3 flex items-center justify-between gap-4">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between text-xs mb-1.5">
-                        <span className="font-semibold text-[#0f172a]">{item.label}</span>
-                        <span className="font-mono tabular-nums text-slate-500">
+                        <span className="font-semibold text-[#0b192c]">{item.label}</span>
+                        <span className="font-mono tabular-nums text-slate-600">
                           {item.count} event{item.count === 1 ? '' : 's'} · Avg Risk{' '}
-                          <span className="text-[#1d4ed8]">{item.avgRisk}/100</span>
+                          <span className="text-[#2563eb] font-semibold">{item.avgRisk}/100</span>
                         </span>
                       </div>
-                      <div className="h-2 w-full rounded-sm bg-[#f4f6f9] border border-slate-200/15 overflow-hidden">
+                      <div className="h-2 w-full rounded-full bg-slate-100 border border-slate-200 overflow-hidden">
                         <div
-                          className="h-full bg-[#1d4ed8] rounded-sm shadow-sm"
+                          className="h-full bg-[#2563eb] rounded-full"
                           style={{
                             width: `${Math.min(100, Math.round((item.count / threatScans.length) * 100))}%`,
                           }}
@@ -197,9 +194,9 @@ export function ThreatIntelligencePage({
               </div>
             </div>
 
-            <div className="lg:col-span-5 hud-panel rounded-lg p-5 flex flex-col">
+            <div className="lg:col-span-5 ps-card rounded-xl p-5 flex flex-col">
               <div className="mb-4">
-                <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+                <h2 className="text-sm font-semibold text-[#0b192c]">
                   Severity Distribution (All Scans)
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -212,26 +209,26 @@ export function ThreatIntelligencePage({
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 11, fill: '#94a3b8' }}
+                      tick={{ fontSize: 11, fill: '#475569' }}
                       axisLine={{ stroke: '#cbd5e1' }}
                       tickLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fontSize: 11, fill: '#64748b' }}
+                      tick={{ fontSize: 11, fill: '#475569' }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: '#ffffff',
-                        borderColor: '#cbd5e1',
-                        borderRadius: '6px',
+                        borderColor: '#e2e8f0',
+                        borderRadius: '8px',
                         fontSize: '12px',
-                        color: '#0f172a',
+                        color: '#0b192c',
                       }}
                     />
-                    <Bar dataKey="count" name="Scans" radius={[3, 3, 0, 0]}>
+                    <Bar dataKey="count" name="Scans" radius={[4, 4, 0, 0]}>
                       {severityDistribution.map((entry) => (
                         <Cell key={entry.level} fill={entry.color} />
                       ))}
@@ -243,9 +240,9 @@ export function ThreatIntelligencePage({
           </div>
 
           {/* Most Frequently Detected Attack Patterns */}
-          <div className="hud-panel rounded-lg overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200/15 bg-slate-50/80">
-              <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+          <div className="ps-card rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+              <h2 className="text-sm font-semibold text-[#0b192c]">
                 Most Frequently Detected Attack Patterns
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -254,29 +251,29 @@ export function ThreatIntelligencePage({
             </div>
 
             {topPatterns.length === 0 ? (
-              <div className="p-6 text-xs font-mono text-slate-500">
+              <div className="p-6 text-xs text-slate-500">
                 No individual substring patterns extracted yet.
               </div>
             ) : (
-              <div className="divide-y divide-[#f59e0b]/10">
+              <div className="divide-y divide-slate-100">
                 {topPatterns.map((pattern, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => onInspectScan(pattern.lastScan)}
-                    className="w-full text-left px-5 py-3.5 hover:bg-[#1d4ed8]/[0.05] transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                    className="w-full text-left px-5 py-3.5 hover:bg-slate-50 transition-colors flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="font-mono font-bold text-[#0f172a]">
+                        <span className="font-mono font-semibold text-[#0b192c]">
                           {pattern.category}
                         </span>
-                        <span className="text-[#1d4ed8]/30" aria-hidden="true">
+                        <span className="text-slate-300" aria-hidden="true">
                           ·
                         </span>
                         <RiskLevelLabel level={pattern.severity} />
                       </div>
-                      <div className="font-mono text-xs text-red-900 bg-[#ef4444]/15 border border-[#ef4444]/30 px-2.5 py-1 rounded inline-block max-w-full truncate">
+                      <div className="font-mono text-xs text-red-900 bg-red-50 border border-red-200 px-2.5 py-1 rounded-md inline-block max-w-full truncate">
                         &ldquo;{pattern.text}&rdquo;
                       </div>
                     </div>
@@ -284,7 +281,7 @@ export function ThreatIntelligencePage({
                       <span className="tabular-nums text-slate-500">
                         {pattern.count} match{pattern.count === 1 ? '' : 'es'}
                       </span>
-                      <span className="text-[#1d4ed8] font-bold uppercase">Inspect →</span>
+                      <span className="font-sans text-[#2563eb] font-semibold">Inspect →</span>
                     </div>
                   </button>
                 ))}
@@ -293,10 +290,10 @@ export function ThreatIntelligencePage({
           </div>
 
           {/* Searchable Threat Detections */}
-          <div className="hud-panel rounded-lg overflow-hidden">
-            <div className="px-5 py-4 border-b border-slate-200/15 bg-slate-50/80 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div className="ps-card rounded-xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/70 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
               <div>
-                <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+                <h2 className="text-sm font-semibold text-[#0b192c]">
                   Threat Detection Feed
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -306,14 +303,14 @@ export function ThreatIntelligencePage({
 
               <div className="flex flex-wrap items-center gap-2">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="search"
                     aria-label="Search threats"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search pattern or prompt..."
-                    className="pl-8 pr-3 py-1.5 rounded border border-slate-200/25 bg-[#f4f6f9] text-xs font-mono text-[#0f172a] placeholder:text-slate-500/60 focus:outline-none focus:border-slate-200"
+                    className="pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs text-[#0b192c] placeholder:text-slate-400 focus:outline-none focus:border-[#2563eb]"
                   />
                 </div>
 
@@ -323,7 +320,7 @@ export function ThreatIntelligencePage({
                   onChange={(e) =>
                     setCategoryFilter(e.target.value as 'ALL' | ThreatCategory)
                   }
-                  className="rounded border border-slate-200/25 bg-[#f4f6f9] px-2.5 py-1.5 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0b192c] focus:outline-none focus:border-[#2563eb]"
                 >
                   <option value="ALL">All Categories</option>
                   {categoryBreakdown.map((c) => (
@@ -339,7 +336,7 @@ export function ThreatIntelligencePage({
                   onChange={(e) =>
                     setSeverityFilter(e.target.value as 'ALL' | RiskLevel)
                   }
-                  className="rounded border border-slate-200/25 bg-[#f4f6f9] px-2.5 py-1.5 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
+                  className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0b192c] focus:outline-none focus:border-[#2563eb]"
                 >
                   <option value="ALL">All Severities</option>
                   <option value="HIGH">High</option>
@@ -350,30 +347,30 @@ export function ThreatIntelligencePage({
             </div>
 
             {filteredThreats.length === 0 ? (
-              <div className="p-8 text-center text-xs font-mono text-slate-500">
+              <div className="p-8 text-center text-xs text-slate-500">
                 No threat events match your current search or filter criteria.
               </div>
             ) : (
-              <div className="divide-y divide-[#f59e0b]/10">
+              <div className="divide-y divide-slate-100">
                 {filteredThreats.map((threat) => (
                   <button
                     key={threat.id}
                     type="button"
                     onClick={() => onInspectScan(threat)}
-                    className="w-full text-left px-5 py-4 hover:bg-[#1d4ed8]/[0.05] transition-colors flex flex-col md:flex-row md:items-center md:justify-between gap-3"
+                    className="w-full text-left px-5 py-4 hover:bg-slate-50 transition-colors flex flex-col md:flex-row md:items-center md:justify-between gap-3"
                   >
                     <div className="flex items-start gap-3 min-w-0">
-                      <ShieldAlert className="w-4 h-4 text-[#ef4444] shrink-0 mt-0.5" />
+                      <ShieldAlert className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="font-semibold text-[#0f172a]">
+                          <span className="font-semibold text-[#0b192c]">
                             {THREAT_CATEGORY_LABELS[threat.analysis.classification]}
                           </span>
-                          <span className="text-[#1d4ed8]/30" aria-hidden="true">
+                          <span className="text-slate-300" aria-hidden="true">
                             ·
                           </span>
-                          <span className="font-mono text-[#1d4ed8]">{threat.id}</span>
-                          <span className="text-[#1d4ed8]/30" aria-hidden="true">
+                          <span className="font-mono text-[#2563eb]">{threat.id}</span>
+                          <span className="text-slate-300" aria-hidden="true">
                             ·
                           </span>
                           <span className="font-mono text-slate-500">{threat.applicationId}</span>
@@ -385,8 +382,8 @@ export function ThreatIntelligencePage({
                     </div>
 
                     <div className="flex items-center gap-4 shrink-0">
-                      <span className="font-mono tabular-nums text-xs font-bold text-[#0f172a]">
-                        RISK {threat.analysis.riskScore}/100
+                      <span className="font-mono tabular-nums text-xs font-semibold text-[#0b192c]">
+                        Risk {threat.analysis.riskScore}/100
                       </span>
                       <DecisionTag decision={threat.analysis.decision} />
                     </div>

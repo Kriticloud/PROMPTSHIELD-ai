@@ -26,11 +26,11 @@ import {
   type SystemHealthStatus,
 } from './shared/security';
 import { AdminAuthModal } from './components/AdminAuthModal';
-import { DoomsdayBackdrop } from './components/DoomsdayBackdrop';
 import { InvestigationDrawer } from './components/InvestigationDrawer';
 import { SecurityGate } from './components/SecurityGate';
 import { Sidebar, type NavRoute } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
+import { VaultLaunchGate } from './components/VaultLaunchGate';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -40,7 +40,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { ThreatIntelligencePage } from './pages/ThreatIntelligencePage';
 
 export default function App() {
-  const [showGate, setShowGate] = useState(true);
+  const [vaultOpen, setVaultOpen] = useState(true);
   const [activeRoute, setActiveRoute] = useState<NavRoute>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -161,18 +161,28 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#f4f6f9] text-[#0f172a] relative overflow-x-clip">
-      {showGate && <SecurityGate holdDurationMs={2000} onComplete={() => setShowGate(false)} />}
-      <DoomsdayBackdrop />
+    <div className="min-h-screen flex bg-[#f4f7fb] text-[#0b192c] relative overflow-x-clip">
+      {vaultOpen && (
+        <VaultLaunchGate open={vaultOpen} onEntered={() => setVaultOpen(false)} />
+      )}
+
       <Sidebar
         activeRoute={activeRoute}
         onNavigate={setActiveRoute}
         settings={settings}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        onReplayVault={() => {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          setVaultOpen(true);
+        }}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col relative z-10">
+      <div
+        className={`flex-1 min-w-0 flex flex-col relative z-10 transition-transform duration-700 ease-out ${
+          vaultOpen ? 'scale-[0.97]' : 'scale-100'
+        }`}
+      >
         <Topbar
           activeRoute={activeRoute}
           settings={settings}
@@ -195,6 +205,7 @@ export default function App() {
               {activeRoute === 'overview' && (
                 <OverviewPage
                   scans={scans}
+                  settings={settings}
                   health={health}
                   loading={loading}
                   onNavigate={setActiveRoute}
