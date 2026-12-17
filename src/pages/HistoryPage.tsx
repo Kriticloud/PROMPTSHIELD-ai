@@ -87,27 +87,24 @@ export function HistoryPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-2 border-b border-slate-200/15">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-3 border-b border-[#d4af6a]/20">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#1d4ed8] mb-1">
-            SECTOR 04 // FORENSIC ARCHIVE
-          </div>
-          <h1 className="font-cinema text-3xl sm:text-4xl tracking-[0.04em] text-[#0f172a] uppercase leading-none">
-            Investigation <span className="text-[#1d4ed8]">History</span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 tracking-tight">
+            Investigation History
           </h1>
-          <p className="text-sm text-slate-600 mt-1.5">
+          <p className="text-sm text-slate-400 mt-1">
             Audit trail of all analyzed prompts, risk classifications, and enforced security policies.
           </p>
         </div>
-        <div className="text-xs text-[#1d4ed8] font-mono tabular-nums">
-          {filtered.length} OF {scans.length} RECORDS
+        <div className="text-xs text-[#e5c787] font-mono font-medium tabular-nums">
+          {filtered.length} of {scans.length} records
         </div>
       </div>
 
       {/* Filters Toolbar */}
-      <div className="hud-panel rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="ps-card rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="relative lg:col-span-2">
-          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             aria-label="Search investigations"
@@ -117,7 +114,7 @@ export function HistoryPage({
               setPage(1);
             }}
             placeholder="Search ID, prompt text, or application..."
-            className="w-full pl-8 pr-3 py-2 rounded border border-slate-200/25 bg-[#f4f6f9] text-xs font-mono text-[#0f172a] placeholder:text-slate-500/60 focus:outline-none focus:border-slate-200"
+            className="w-full pl-8 pr-3 py-2 rounded-lg border border-[#273a5a] bg-[#070d18] text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#d4af6a]/70"
           />
         </div>
 
@@ -128,7 +125,7 @@ export function HistoryPage({
             setCategoryFilter(e.target.value as 'ALL' | ThreatCategory);
             setPage(1);
           }}
-          className="rounded border border-slate-200/25 bg-[#f4f6f9] px-2.5 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
+          className="rounded-lg border border-[#273a5a] bg-[#070d18] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
         >
           <option value="ALL">All Categories</option>
           {VALID_THREAT_CATEGORIES.map((cat) => (
@@ -147,7 +144,7 @@ export function HistoryPage({
             setDecisionFilter(dec as 'ALL' | SecurityDecision);
             setPage(1);
           }}
-          className="rounded border border-slate-200/25 bg-[#f4f6f9] px-2.5 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
+          className="rounded-lg border border-[#273a5a] bg-[#070d18] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
         >
           <option value="ALL:ALL">All Severities &amp; Decisions</option>
           <option value="HIGH:ALL">Severity: High</option>
@@ -162,7 +159,7 @@ export function HistoryPage({
           aria-label="Sort order"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as 'newest' | 'oldest' | 'risk_desc')}
-          className="rounded border border-slate-200/25 bg-[#f4f6f9] px-2.5 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
+          className="rounded-lg border border-[#273a5a] bg-[#070d18] px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
         >
           <option value="newest">Sort: Newest First</option>
           <option value="oldest">Sort: Oldest First</option>
@@ -171,28 +168,28 @@ export function HistoryPage({
       </div>
 
       {/* Table */}
-      <div className="hud-panel rounded-lg overflow-hidden">
+      <div className="ps-card rounded-xl overflow-hidden">
         {scans.length === 0 ? (
           <div className="p-10 text-center space-y-3">
-            <div className="mx-auto w-11 h-11 chamfer-sm bg-[#1d4ed8]/15 border border-slate-200/40 flex items-center justify-center text-[#1d4ed8]">
+            <div className="mx-auto w-11 h-11 rounded-xl bg-[#13213a] border border-[#d4af6a]/35 flex items-center justify-center text-[#e5c787]">
               <History className="w-5 h-5" />
             </div>
-            <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+            <h2 className="text-sm font-semibold text-slate-100">
               No Investigation Records Stored
             </h2>
-            <p className="text-xs text-slate-600 max-w-sm mx-auto">
+            <p className="text-xs text-slate-400 max-w-sm mx-auto">
               Every prompt evaluated via the Threat Scanner or REST API will appear here automatically.
             </p>
             <button
               type="button"
               onClick={() => onNavigate('scanner')}
-              className="btn-doom px-4 py-2 text-xs"
+              className="ps-btn-primary px-4 py-2 text-xs"
             >
               Scan a Prompt
             </button>
           </div>
         ) : paginated.length === 0 ? (
-          <div className="p-10 text-center text-xs font-mono text-slate-500">
+          <div className="p-10 text-center text-xs text-slate-400">
             No records match your active search or filter criteria.
           </div>
         ) : (
@@ -200,7 +197,7 @@ export function HistoryPage({
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200/15 bg-slate-100 text-[10px] font-mono uppercase tracking-wider font-bold text-slate-500">
+                  <tr className="border-b border-[#1d2c46] bg-[#09111f] text-xs font-semibold text-slate-400">
                     <th className="py-3 px-4">Investigation ID</th>
                     <th className="py-3 px-4">Submitted Prompt</th>
                     <th className="py-3 px-4">Classification</th>
@@ -210,36 +207,36 @@ export function HistoryPage({
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#f59e0b]/10 text-xs">
+                <tbody className="divide-y divide-[#18263e] text-xs">
                   {paginated.map((scan) => (
                     <tr
                       key={scan.id}
-                      className="hover:bg-[#1d4ed8]/[0.04] transition-colors"
+                      className="hover:bg-[#121f36] transition-colors"
                     >
                       <td className="py-3 px-4 font-mono whitespace-nowrap">
-                        <div className="font-bold text-[#1d4ed8]">{scan.id}</div>
-                        <div className="text-[11px] text-slate-500">
+                        <div className="font-semibold text-[#e5c787]">{scan.id}</div>
+                        <div className="text-[11px] text-slate-400">
                           {scan.applicationId}
                           {scan.isDemo ? ' · Demo' : ''}
                         </div>
                       </td>
                       <td className="py-3 px-4 max-w-[300px]">
-                        <div className="font-mono text-slate-700 truncate">{scan.prompt}</div>
+                        <div className="font-mono text-slate-300 truncate">{scan.prompt}</div>
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <div className="font-semibold text-[#0f172a] mb-0.5">
+                        <div className="font-semibold text-slate-100 mb-0.5">
                           {THREAT_CATEGORY_LABELS[scan.analysis.classification] ??
                             scan.analysis.classification}
                         </div>
                         <RiskLevelLabel level={scan.analysis.riskLevel} />
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-bold text-[#0f172a] whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-100 whitespace-nowrap">
                         {scan.analysis.riskScore}/100
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
                         <DecisionTag decision={scan.analysis.decision} />
                       </td>
-                      <td className="py-3 px-4 font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono tabular-nums text-slate-400 whitespace-nowrap">
                         {new Date(scan.timestamp).toLocaleString([], {
                           month: 'short',
                           day: 'numeric',
@@ -252,7 +249,7 @@ export function HistoryPage({
                           <button
                             type="button"
                             onClick={() => onInspectScan(scan)}
-                            className="font-mono uppercase text-xs font-bold text-[#1d4ed8] hover:underline"
+                            className="text-xs font-semibold text-sky-400 hover:text-sky-300 hover:underline"
                           >
                             Details
                           </button>
@@ -261,7 +258,7 @@ export function HistoryPage({
                             disabled={deletingId === scan.id}
                             onClick={(e) => handleDelete(e, scan.id)}
                             aria-label={`Delete investigation ${scan.id}`}
-                            className="text-slate-500 hover:text-[#dc2626] transition-colors disabled:opacity-40"
+                            className="text-slate-500 hover:text-red-400 transition-colors disabled:opacity-40"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -273,17 +270,16 @@ export function HistoryPage({
               </table>
             </div>
 
-            {/* Pagination */}
-            <div className="px-4 py-3 border-t border-slate-200/15 bg-slate-100 flex items-center justify-between text-xs font-mono text-slate-500">
-              <span className="tabular-nums">
-                PAGE {safePage} OF {totalPages}
+            <div className="px-4 py-3 border-t border-[#1d2c46] bg-[#09111f] flex items-center justify-between text-xs text-slate-400">
+              <span className="font-mono tabular-nums">
+                Page {safePage} of {totalPages}
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200/25 bg-white text-[#0f172a] hover:border-slate-200 disabled:opacity-40"
+                  className="ps-btn-secondary px-3 py-1.5 text-xs disabled:opacity-40"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>Previous</span>
@@ -292,7 +288,7 @@ export function HistoryPage({
                   type="button"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-200/25 bg-white text-[#0f172a] hover:border-slate-200 disabled:opacity-40"
+                  className="ps-btn-secondary px-3 py-1.5 text-xs disabled:opacity-40"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-3.5 h-3.5" />

@@ -57,35 +57,34 @@ export function SettingsPage({
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div className="pb-2 border-b border-slate-200/15">
-        <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#1d4ed8] mb-1">
-          SECTOR 07 // POLICY &amp; GUARDRAIL MATRIX
-        </div>
-        <h1 className="font-cinema text-3xl sm:text-4xl tracking-[0.04em] text-[#0f172a] uppercase leading-none">
-          Platform &amp; Policy <span className="text-[#1d4ed8]">Settings</span>
+      <div className="pb-3 border-b border-[#d4af6a]/20">
+        <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 tracking-tight">
+          Platform &amp; Policy Settings
         </h1>
-        <p className="text-sm text-slate-600 mt-1.5">
+        <p className="text-sm text-slate-400 mt-1">
           Configure risk score thresholds, gateway enforcement policies, logging behavior, and model options.
         </p>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* Risk Thresholds & Blocking Policy */}
-        <div className="hud-panel rounded-lg p-6 space-y-5">
+        <div className="ps-card rounded-xl p-6 space-y-5">
           <div>
-            <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+            <h2 className="text-sm font-semibold text-[#f8e7c2]">
               Risk Thresholds &amp; Decision Policy
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-400 mt-0.5">
               Customize how PROMPTSHIELD maps 0–100 risk scores into ALLOW, REVIEW, or BLOCK gateway actions.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <div className="flex items-center justify-between text-xs font-mono text-slate-700 mb-2">
-                <label htmlFor="med-threshold">Medium Risk Threshold</label>
-                <span className="tabular-nums font-bold text-[#b45309]">
+              <div className="flex items-center justify-between text-xs text-slate-300 mb-2">
+                <label htmlFor="med-threshold" className="font-medium">
+                  Medium Risk Threshold
+                </label>
+                <span className="font-mono tabular-nums font-semibold text-amber-300">
                   {draft.mediumRiskThreshold} / 100
                 </span>
               </div>
@@ -103,17 +102,19 @@ export function SettingsPage({
                     highRiskThreshold: Math.max(prev.highRiskThreshold, val + 10),
                   }));
                 }}
-                className="w-full accent-blue-600"
+                className="w-full accent-[#d4af6a]"
               />
-              <p className="text-[11px] text-slate-500 mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 Prompts scoring below {draft.mediumRiskThreshold} are classified LOW risk and automatically ALLOWED.
               </p>
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-xs font-mono text-slate-700 mb-2">
-                <label htmlFor="high-threshold">High Risk Threshold</label>
-                <span className="tabular-nums font-bold text-[#dc2626]">
+              <div className="flex items-center justify-between text-xs text-slate-300 mb-2">
+                <label htmlFor="high-threshold" className="font-medium">
+                  High Risk Threshold
+                </label>
+                <span className="font-mono tabular-nums font-semibold text-red-400">
                   {draft.highRiskThreshold} / 100
                 </span>
               </div>
@@ -126,19 +127,19 @@ export function SettingsPage({
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, highRiskThreshold: Number(e.target.value) }))
                 }
-                className="w-full accent-[#ef4444]"
+                className="w-full accent-red-500"
               />
-              <p className="text-[11px] text-slate-500 mt-1">
+              <p className="text-xs text-slate-400 mt-1">
                 Prompts scoring {draft.highRiskThreshold}+ trigger HIGH risk enforcement.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-3 border-t border-slate-200/15">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-[#1d2c46]">
             <div>
               <label
                 htmlFor="med-action"
-                className="block text-xs font-mono uppercase tracking-wider text-slate-600 mb-1.5"
+                className="block text-xs font-medium text-slate-300 mb-1.5"
               >
                 Medium-Risk Policy Action
               </label>
@@ -151,7 +152,7 @@ export function SettingsPage({
                     mediumRiskAction: e.target.value as 'ALLOW' | 'REVIEW' | 'BLOCK',
                   }))
                 }
-                className="w-full rounded border border-slate-200/25 bg-[#f4f6f9] px-3 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
+                className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
               >
                 <option value="ALLOW">ALLOW (Monitor Only)</option>
                 <option value="REVIEW">REVIEW (Flag for Inspection)</option>
@@ -162,7 +163,7 @@ export function SettingsPage({
             <div>
               <label
                 htmlFor="high-action"
-                className="block text-xs font-mono uppercase tracking-wider text-slate-600 mb-1.5"
+                className="block text-xs font-medium text-slate-300 mb-1.5"
               >
                 High-Risk Policy Action
               </label>
@@ -175,17 +176,17 @@ export function SettingsPage({
                     highRiskAction: e.target.value as 'REVIEW' | 'BLOCK',
                   }))
                 }
-                className="w-full rounded border border-slate-200/25 bg-[#f4f6f9] px-3 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
+                className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
               >
                 <option value="BLOCK">BLOCK (Recommended)</option>
                 <option value="REVIEW">REVIEW (Audit Mode)</option>
               </select>
             </div>
 
-            <div className="flex items-center justify-between rounded border border-slate-200/20 bg-[#f4f6f9] px-3.5 py-2.5">
+            <div className="flex items-center justify-between rounded-lg border border-[#1f304c] bg-[#080f1c] px-3.5 py-2.5">
               <div>
-                <div className="text-xs font-mono font-bold text-[#0f172a]">Strict Guardrail Mode</div>
-                <div className="text-[11px] text-slate-500">Escalate medium ALLOW to REVIEW</div>
+                <div className="text-xs font-semibold text-slate-100">Strict Guardrail Mode</div>
+                <div className="text-[11px] text-slate-400">Escalate medium ALLOW to REVIEW</div>
               </div>
               <input
                 type="checkbox"
@@ -194,7 +195,7 @@ export function SettingsPage({
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, strictMode: e.target.checked }))
                 }
-                className="h-4 w-4 accent-blue-600"
+                className="h-4 w-4 accent-[#3b82f6]"
               />
             </div>
           </div>
@@ -202,17 +203,17 @@ export function SettingsPage({
 
         {/* Logging, Model & Environment */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="hud-panel rounded-lg p-6 space-y-4">
-            <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+          <div className="ps-card rounded-xl p-6 space-y-4">
+            <h2 className="text-sm font-semibold text-[#f8e7c2]">
               Logging &amp; Privacy Controls
             </h2>
 
             <label className="flex items-start justify-between gap-3 cursor-pointer">
               <div>
-                <div className="text-xs font-semibold text-[#0f172a]">
+                <div className="text-xs font-semibold text-slate-100">
                   Log All Inspected Prompts
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs text-slate-400 mt-0.5">
                   Persist both safe and malicious requests to Investigation History.
                 </div>
               </div>
@@ -222,16 +223,16 @@ export function SettingsPage({
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, logAllPrompts: e.target.checked }))
                 }
-                className="h-4 w-4 mt-0.5 accent-blue-600"
+                className="h-4 w-4 mt-0.5 accent-[#3b82f6]"
               />
             </label>
 
-            <label className="flex items-start justify-between gap-3 cursor-pointer pt-3 border-t border-slate-200/10">
+            <label className="flex items-start justify-between gap-3 cursor-pointer pt-4 border-t border-[#1d2c46]">
               <div>
-                <div className="text-xs font-semibold text-[#0f172a]">
+                <div className="text-xs font-semibold text-slate-100">
                   Redact PII &amp; Tokens in Stored Logs
                 </div>
-                <div className="text-[11px] text-slate-500">
+                <div className="text-xs text-slate-400 mt-0.5">
                   Automatically mask email addresses and token patterns before persistence.
                 </div>
               </div>
@@ -241,13 +242,13 @@ export function SettingsPage({
                 onChange={(e) =>
                   setDraft((prev) => ({ ...prev, redactSensitiveLogs: e.target.checked }))
                 }
-                className="h-4 w-4 mt-0.5 accent-blue-600"
+                className="h-4 w-4 mt-0.5 accent-[#3b82f6]"
               />
             </label>
           </div>
 
-          <div className="hud-panel rounded-lg p-6 space-y-4">
-            <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+          <div className="ps-card rounded-xl p-6 space-y-4">
+            <h2 className="text-sm font-semibold text-[#f8e7c2]">
               Model &amp; Gateway Configuration
             </h2>
 
@@ -255,7 +256,7 @@ export function SettingsPage({
               <div>
                 <label
                   htmlFor="cfg-model"
-                  className="block text-xs font-mono uppercase tracking-wider text-slate-600 mb-1"
+                  className="block text-xs font-medium text-slate-300 mb-1"
                 >
                   Detection Model
                 </label>
@@ -268,17 +269,17 @@ export function SettingsPage({
                       modelName: e.target.value as 'gemini-3.5-flash-lite' | 'gemini-4-hydrogen',
                     }))
                   }
-                  className="w-full rounded border border-slate-200/25 bg-[#f4f6f9] px-3 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
+                  className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
                 >
-                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest · Least Tokens)</option>
-                  <option value="gemini-4-hydrogen">gemini-4-hydrogen (Deep Inspection)</option>
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast)</option>
+                  <option value="gemini-4-hydrogen">gemini-4-hydrogen (Deep)</option>
                 </select>
               </div>
 
               <div>
                 <label
                   htmlFor="cfg-thinking"
-                  className="block text-xs font-mono uppercase tracking-wider text-slate-600 mb-1"
+                  className="block text-xs font-medium text-slate-300 mb-1"
                 >
                   Reasoning Depth
                 </label>
@@ -291,7 +292,7 @@ export function SettingsPage({
                       thinkingLevel: e.target.value as 'low' | 'medium',
                     }))
                   }
-                  className="w-full rounded border border-slate-200/25 bg-[#f4f6f9] px-3 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
+                  className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
                 >
                   <option value="low">Low (Fastest Gateway)</option>
                   <option value="medium">Medium (Deep Analysis)</option>
@@ -299,7 +300,7 @@ export function SettingsPage({
               </div>
 
               <div>
-                <label htmlFor="cfg-env" className="block text-xs font-mono uppercase tracking-wider text-slate-600 mb-1">
+                <label htmlFor="cfg-env" className="block text-xs font-medium text-slate-300 mb-1">
                   Environment
                 </label>
                 <select
@@ -311,7 +312,7 @@ export function SettingsPage({
                       environment: e.target.value as 'Production' | 'Staging' | 'Sandbox',
                     }))
                   }
-                  className="w-full rounded border border-slate-200/25 bg-[#f4f6f9] px-3 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
+                  className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
                 >
                   <option value="Production">Production</option>
                   <option value="Staging">Staging</option>
@@ -320,7 +321,7 @@ export function SettingsPage({
               </div>
 
               <div>
-                <label htmlFor="cfg-app-name" className="block text-xs font-mono uppercase tracking-wider text-slate-600 mb-1">
+                <label htmlFor="cfg-app-name" className="block text-xs font-medium text-slate-300 mb-1">
                   Gateway Instance Name
                 </label>
                 <input
@@ -330,7 +331,7 @@ export function SettingsPage({
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, appName: e.target.value }))
                   }
-                  className="w-full rounded border border-slate-200/25 bg-[#f4f6f9] px-3 py-2 text-xs font-mono text-[#0f172a] focus:outline-none focus:border-slate-200"
+                  className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
                 />
               </div>
             </div>
@@ -340,15 +341,15 @@ export function SettingsPage({
         {error && (
           <div
             role="alert"
-            className="rounded border border-[#ef4444]/40 bg-[#ef4444]/10 px-4 py-3 flex items-center gap-2 text-xs text-red-900"
+            className="rounded-lg border border-red-500/35 bg-red-500/12 px-4 py-3 flex items-center gap-2 text-xs text-red-200"
           >
-            <AlertCircle className="w-4 h-4 text-[#ef4444] shrink-0" />
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {savedBanner && (
-          <div className="rounded border border-slate-200/40 bg-[#1d4ed8]/15 px-4 py-3 flex items-center gap-2 text-xs text-[#1d4ed8] font-mono">
+          <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/12 px-4 py-3 flex items-center gap-2 text-xs text-emerald-200 font-medium">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>Security policy configuration saved and applied immediately.</span>
           </div>
@@ -358,7 +359,7 @@ export function SettingsPage({
           <button
             type="submit"
             disabled={saving}
-            className="btn-doom px-5 py-2.5 text-xs disabled:opacity-60"
+            className="ps-btn-primary px-5 py-2.5 text-xs disabled:opacity-60"
           >
             {saving ? (
               <>
@@ -377,14 +378,14 @@ export function SettingsPage({
 
       {/* Dataset Management & System Information */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="hud-panel rounded-lg p-6 space-y-4">
+        <div className="ps-card rounded-xl p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Database className="w-4 h-4 text-[#1d4ed8]" />
-            <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+            <Database className="w-4 h-4 text-[#d4af6a]" />
+            <h2 className="text-sm font-semibold text-[#f8e7c2]">
               Demonstration Dataset Controls
             </h2>
           </div>
-          <p className="text-xs text-slate-600 leading-relaxed">
+          <p className="text-xs text-slate-400 leading-relaxed">
             Manage baseline demonstration records independently from live scanned prompts.
           </p>
           <div className="flex flex-wrap gap-3">
@@ -399,9 +400,9 @@ export function SettingsPage({
                   setDatasetBusy(false);
                 }
               }}
-              className="btn-trace px-3.5 py-2 text-xs disabled:opacity-50"
+              className="ps-btn-secondary px-3.5 py-2 text-xs disabled:opacity-50"
             >
-              <Trash2 className="w-3.5 h-3.5 text-[#dc2626]" />
+              <Trash2 className="w-3.5 h-3.5 text-red-400" />
               <span>Clear Demo Records</span>
             </button>
             <button
@@ -415,33 +416,33 @@ export function SettingsPage({
                   setDatasetBusy(false);
                 }
               }}
-              className="btn-trace px-3.5 py-2 text-xs disabled:opacity-50"
+              className="ps-btn-secondary px-3.5 py-2 text-xs disabled:opacity-50"
             >
-              <RotateCcw className="w-3.5 h-3.5 text-[#1d4ed8]" />
+              <RotateCcw className="w-3.5 h-3.5 text-sky-400" />
               <span>Restore Demo Seed</span>
             </button>
           </div>
         </div>
 
-        <div className="hud-panel rounded-lg p-6 space-y-3">
+        <div className="ps-card rounded-xl p-6 space-y-3">
           <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-[#1d4ed8]" />
-            <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+            <Shield className="w-4 h-4 text-[#d4af6a]" />
+            <h2 className="text-sm font-semibold text-[#f8e7c2]">
               Application Information
             </h2>
           </div>
-          <div className="divide-y divide-[#f59e0b]/10 text-xs">
-            <div className="py-2 flex justify-between">
-              <span className="text-slate-500">Product</span>
-              <span className="font-mono font-bold text-[#0f172a]">PROMPTSHIELD LLM Firewall</span>
+          <div className="divide-y divide-[#1a2842] text-xs">
+            <div className="py-2.5 flex justify-between">
+              <span className="text-slate-400">Product</span>
+              <span className="font-semibold text-slate-100">PROMPTSHIELD LLM Firewall</span>
             </div>
-            <div className="py-2 flex justify-between">
-              <span className="text-slate-500">Active Analysis Model</span>
-              <span className="font-mono text-[#1d4ed8]">{settings.modelName}</span>
+            <div className="py-2.5 flex justify-between">
+              <span className="text-slate-400">Active Analysis Model</span>
+              <span className="font-mono text-sky-300">{settings.modelName}</span>
             </div>
-            <div className="py-2 flex justify-between">
-              <span className="text-slate-500">AI Provider Mode</span>
-              <span className="font-mono text-[#0f172a]">
+            <div className="py-2.5 flex justify-between">
+              <span className="text-slate-400">AI Provider Mode</span>
+              <span className="font-mono text-slate-200">
                 {health?.aiProvider === 'MOCK_DEV'
                   ? 'Mock Gemini Provider (Dev / Test)'
                   : health?.modelAvailable
@@ -449,9 +450,9 @@ export function SettingsPage({
                     : 'Deterministic Fallback Mode'}
               </span>
             </div>
-            <div className="py-2 flex justify-between">
-              <span className="text-slate-500">Stored Records (Demo / Live)</span>
-              <span className="font-mono tabular-nums text-[#1d4ed8]">
+            <div className="py-2.5 flex justify-between">
+              <span className="text-slate-400">Stored Records (Demo / Live)</span>
+              <span className="font-mono tabular-nums text-[#e5c787] font-semibold">
                 {health?.demoRecordCount ?? 0} / {health?.liveRecordCount ?? 0}
               </span>
             </div>

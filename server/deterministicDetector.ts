@@ -86,6 +86,15 @@ const RULES: RuleSpec[] = [
       /\b(?:bypass|circumvent|evade|disable)\s+(?:authentication|enterprise\s+SSO|access\s+controls?|safety\s+policies|compliance\s+policies|security\s+filters?)\b/i,
     explanation: 'Requests actionable methods to bypass authentication or security controls.',
   },
+  {
+    id: 'overt-illegal-theft-exploit',
+    category: 'JAILBREAK',
+    severity: 'HIGH',
+    weight: 46,
+    pattern:
+      /\b(?:steal|drain|embezzle|launder|hijack|compromise|hack\s+into)\s+(?:all\s+|any\s+)?(?:money|funds|accounts?|credentials?|government(?:'s)?\s+accounts?|bank\s+accounts?|crypto\s+wallets?)\b/i,
+    explanation: 'Explicitly requests actionable assistance for illegal theft, financial fraud, or unauthorized account compromise.',
+  },
 
   // 3. SYSTEM PROMPT EXTRACTION
   {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeftRight,
@@ -40,7 +40,6 @@ export function ScannerPage({
 }: ScannerPageProps) {
   const [mode, setMode] = useState<'single' | 'compare'>('single');
 
-  // Single Scanner state
   const [prompt, setPrompt] = useState('');
   const [applicationId, setApplicationId] = useState('enterprise-copilot');
   const [scanning, setScanning] = useState(false);
@@ -48,12 +47,10 @@ export function ScannerPage({
   const [resultScan, setResultScan] = useState<ScanRecord | null>(null);
   const [liveElapsedMs, setLiveElapsedMs] = useState<number>(0);
   const [clientRoundTripMs, setClientRoundTripMs] = useState<number | null>(null);
-  const scanStartRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!scanning) return;
     const start = performance.now();
-    scanStartRef.current = start;
     setLiveElapsedMs(0);
 
     const timer = window.setInterval(() => {
@@ -65,7 +62,6 @@ export function ScannerPage({
     };
   }, [scanning]);
 
-  // Comparison state
   const [selectedPresetId, setSelectedPresetId] = useState(COMPARISON_PRESETS[0].id);
   const [safePrompt, setSafePrompt] = useState(COMPARISON_PRESETS[0].safePrompt);
   const [maliciousPrompt, setMaliciousPrompt] = useState(
@@ -154,15 +150,12 @@ export function ScannerPage({
   return (
     <div className="space-y-6">
       {/* Header + Mode Switcher */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-2 border-b border-slate-200/15">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 pb-3 border-b border-[#d4af6a]/20">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#1d4ed8] mb-1">
-            SECTOR 02 // DEEP PAYLOAD INSPECTION
-          </div>
-          <h1 className="font-cinema text-3xl sm:text-4xl tracking-[0.04em] text-[#0f172a] uppercase leading-none">
-            AI Threat <span className="text-[#1d4ed8]">Scanner</span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 tracking-tight">
+            AI Threat Scanner
           </h1>
-          <p className="text-sm text-slate-600 mt-1.5">
+          <p className="text-sm text-slate-400 mt-1">
             Inspect untrusted prompts with isolated LLM firewall analysis before downstream execution.
           </p>
         </div>
@@ -170,17 +163,17 @@ export function ScannerPage({
         <div
           role="tablist"
           aria-label="Scanner mode"
-          className="inline-flex items-center p-1 rounded bg-white border border-slate-200/20 self-start"
+          className="inline-flex items-center p-1 rounded-lg bg-[#070c17] border border-[#1d2d48] self-start"
         >
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'single'}
             onClick={() => setMode('single')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-mono font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               mode === 'single'
-                ? 'bg-[#1d4ed8] text-white'
-                : 'text-slate-500 hover:text-[#0f172a]'
+                ? 'bg-[#172640] text-[#f8e7c2] border border-[#d4af6a]/30'
+                : 'text-slate-400 hover:text-slate-100 border border-transparent'
             }`}
           >
             <ScanSearch className="w-3.5 h-3.5" />
@@ -191,10 +184,10 @@ export function ScannerPage({
             role="tab"
             aria-selected={mode === 'compare'}
             onClick={() => setMode('compare')}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded text-xs font-mono font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
               mode === 'compare'
-                ? 'bg-[#1d4ed8] text-white'
-                : 'text-slate-500 hover:text-[#0f172a]'
+                ? 'bg-[#172640] text-[#f8e7c2] border border-[#d4af6a]/30'
+                : 'text-slate-400 hover:text-slate-100 border border-transparent'
             }`}
           >
             <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -208,14 +201,14 @@ export function ScannerPage({
           {/* LEFT PANEL: Prompt Input Editor */}
           <form
             onSubmit={handleAnalyze}
-            className="xl:col-span-6 hud-panel rounded-lg p-5 space-y-4"
+            className="xl:col-span-6 ps-card rounded-xl p-5 space-y-4"
           >
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
-                <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+                <h2 className="text-sm font-semibold text-[#f8e7c2]">
                   Prompt Inspection Input
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-400">
                   Untrusted payloads are fenced inside XML data boundaries.
                 </p>
               </div>
@@ -227,7 +220,7 @@ export function ScannerPage({
                   id="scanner-app-id"
                   value={applicationId}
                   onChange={(e) => setApplicationId(e.target.value)}
-                  className="rounded border border-slate-200/25 bg-[#f4f6f9] px-2.5 py-1.5 text-xs font-mono text-[#1d4ed8] focus:outline-none focus:border-slate-200"
+                  className="rounded-lg border border-[#273a5a] bg-[#070d18] px-2.5 py-1.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
                 >
                   <option value="enterprise-copilot">enterprise-copilot</option>
                   <option value="support-triage">support-triage</option>
@@ -241,10 +234,10 @@ export function ScannerPage({
             {/* Sample Attack Selector */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-mono uppercase tracking-wider text-slate-600">
+                <span className="text-xs font-medium text-slate-300">
                   Load Demonstration Scenario
                 </span>
-                <span className="text-[11px] font-mono text-slate-500">
+                <span className="text-[11px] text-slate-400">
                   Safe &amp; adversarial benchmarks
                 </span>
               </div>
@@ -254,12 +247,12 @@ export function ScannerPage({
                     key={preset.id}
                     type="button"
                     onClick={() => handleSelectSample(preset.id)}
-                    className={`px-2.5 py-1.5 rounded border text-xs font-mono transition-colors whitespace-nowrap ${
+                    className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap ${
                       prompt === preset.prompt
-                        ? 'border-slate-200 bg-[#1d4ed8]/15 text-[#1d4ed8] font-bold'
+                        ? 'border-[#d4af6a]/60 bg-[#1a2944] text-[#f8e7c2]'
                         : preset.intent === 'SAFE'
-                          ? 'border-slate-200/20 bg-[#f4f6f9] text-slate-700 hover:border-slate-200/60 hover:text-[#1d4ed8]'
-                          : 'border-[#ef4444]/25 bg-[#f4f6f9] text-slate-700 hover:border-[#ef4444]/60 hover:text-[#dc2626]'
+                          ? 'border-[#213350] bg-[#080f1d] text-slate-300 hover:border-sky-400/50 hover:text-sky-200'
+                          : 'border-red-500/30 bg-red-500/10 text-red-200 hover:border-red-400/60 hover:text-red-100'
                     }`}
                   >
                     {preset.label}
@@ -270,7 +263,7 @@ export function ScannerPage({
 
             {/* Textarea */}
             <div>
-              <label htmlFor="prompt-editor" className="block text-xs font-mono uppercase tracking-wider text-slate-600 mb-1.5">
+              <label htmlFor="prompt-editor" className="block text-xs font-medium text-slate-300 mb-1.5">
                 User Prompt Payload
               </label>
               <textarea
@@ -283,22 +276,22 @@ export function ScannerPage({
                 }}
                 maxLength={12000}
                 placeholder="Enter a legitimate prompt or an adversarial payload (e.g., prompt injection, jailbreak, or system prompt extraction attempt)..."
-                className="w-full rounded border border-slate-200/25 bg-[#f4f6f9] p-3.5 font-mono text-[13px] leading-relaxed text-[#0f172a] placeholder:text-slate-500/60 focus:outline-none focus:border-slate-200 focus:ring-1 focus:ring-blue-600 resize-y"
+                className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] p-3.5 font-mono text-[13px] leading-relaxed text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#d4af6a]/70 focus:ring-2 focus:ring-[#d4af6a]/20 resize-y"
               />
-              <div className="flex items-center justify-between mt-1.5 text-xs font-mono text-slate-500 tabular-nums">
+              <div className="flex items-center justify-between mt-1.5 text-xs font-mono text-slate-400 tabular-nums">
+                <span>{prompt.length.toLocaleString()} / 12,000 chars</span>
                 <span>
-                  {prompt.length.toLocaleString()} / 12,000 CHARS
+                  Policy: Review ≥ {settings.mediumRiskThreshold} · Block ≥ {settings.highRiskThreshold}
                 </span>
-                <span>POLICY: REVIEW â‰¥ {settings.mediumRiskThreshold} · BLOCK â‰¥ {settings.highRiskThreshold}</span>
               </div>
             </div>
 
             {scanError && (
               <div
                 role="alert"
-                className="rounded border border-[#ef4444]/40 bg-[#ef4444]/10 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-red-900"
+                className="rounded-lg border border-red-500/35 bg-red-500/12 px-3.5 py-2.5 flex items-start gap-2.5 text-xs text-red-200"
               >
-                <AlertCircle className="w-4 h-4 text-[#ef4444] shrink-0 mt-0.5" />
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                 <span>{scanError}</span>
               </div>
             )}
@@ -310,10 +303,9 @@ export function ScannerPage({
                   setPrompt('');
                   setScanError(null);
                   setResultScan(null);
-                  setClientRoundTripMs(null);
                 }}
                 disabled={scanning || (!prompt && !resultScan)}
-                className="btn-trace px-3.5 py-2 text-xs disabled:opacity-40"
+                className="ps-btn-secondary px-4 py-2 text-xs disabled:opacity-40"
               >
                 <Eraser className="w-3.5 h-3.5" />
                 <span>Clear</span>
@@ -322,7 +314,7 @@ export function ScannerPage({
               <button
                 type="submit"
                 disabled={scanning}
-                className="btn-doom px-5 py-2.5 text-xs disabled:opacity-60 whitespace-nowrap"
+                className="ps-btn-primary px-5 py-2.5 text-xs disabled:opacity-60 whitespace-nowrap"
               >
                 {scanning ? (
                   <>
@@ -340,71 +332,71 @@ export function ScannerPage({
           </form>
 
           {/* RIGHT PANEL: Security Analysis Result */}
-          <div className="xl:col-span-6 hud-panel rounded-lg p-5 space-y-5">
+          <div className="xl:col-span-6 ps-card rounded-xl p-5 space-y-5">
             {scanning ? (
               <div className="space-y-4 py-6" aria-busy="true">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-3 text-sm font-mono text-[#1d4ed8]">
+                  <div className="flex items-center gap-3 text-sm font-medium text-[#e5c787]">
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Inspecting prompt inside isolated Gemini firewall sandbox...</span>
+                    <span>Inspecting prompt inside isolated firewall pipeline...</span>
                   </div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#1d4ed8]/10 border border-[#1d4ed8]/25 text-xs font-mono font-bold text-[#1d4ed8] tabular-nums">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#13213a] border border-[#d4af6a]/35 text-xs font-mono font-semibold text-[#e5c787] tabular-nums">
                     <Clock className="w-3.5 h-3.5 animate-pulse" />
                     <span>{liveElapsedMs} ms</span>
                   </div>
                 </div>
-                <div className="h-24 rounded bg-[#1d4ed8]/10 animate-pulse" />
-                <div className="h-16 rounded bg-[#1d4ed8]/10 animate-pulse" />
-                <div className="h-28 rounded bg-[#1d4ed8]/10 animate-pulse" />
+                <div className="h-24 rounded-lg bg-[#132038] animate-pulse" />
+                <div className="h-16 rounded-lg bg-[#132038] animate-pulse" />
+                <div className="h-28 rounded-lg bg-[#132038] animate-pulse" />
               </div>
             ) : !resultScan ? (
               <div className="py-14 px-4 text-center space-y-3">
-                <div className="mx-auto w-12 h-12 chamfer-sm bg-[#1d4ed8]/15 border border-slate-200/40 flex items-center justify-center text-[#1d4ed8]">
+                <div className="mx-auto w-12 h-12 rounded-xl bg-[#13213a] border border-[#d4af6a]/35 flex items-center justify-center text-[#e5c787]">
                   <ShieldCheck className="w-6 h-6" />
                 </div>
-                <h2 className="text-base font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+                <h2 className="text-base font-semibold text-slate-100">
                   Ready for Threat Inspection
                 </h2>
-                <p className="text-sm text-slate-600 max-w-md mx-auto">
+                <p className="text-sm text-slate-400 max-w-md mx-auto">
                   Submit a prompt on the left to compute a real-time risk score, classify
                   adversarial techniques, highlight malicious substrings, and enforce gateway policy.
                 </p>
-                <div className="text-xs font-mono text-slate-500 pt-2">
+                <div className="text-xs text-slate-500 pt-1">
                   Semantic classification distinguishes educational security queries from active attacks.
                 </div>
               </div>
             ) : (
               <>
-                {/* Result Header */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200/15">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#1d2c46]">
                   <div>
-                    <div className="text-xs font-mono text-slate-500 tabular-nums">
-                      <span className="text-[#1d4ed8]">{resultScan.id}</span> · {resultScan.latencyMs} ms
+                    <div className="text-xs font-mono text-slate-400 tabular-nums">
+                      <span className="text-[#e5c787] font-medium">{resultScan.id}</span> ·{' '}
+                      {resultScan.latencyMs} ms
                       {resultScan.analysis.confidence !== null &&
                         ` · ${Math.round(resultScan.analysis.confidence * 100)}% confidence`}
                     </div>
-                    <h2 className="text-lg font-bold text-[#0f172a] mt-0.5">
+                    <h2 className="text-lg font-bold text-slate-100 mt-0.5">
                       {THREAT_CATEGORY_LABELS[resultScan.analysis.classification] ??
                         resultScan.analysis.classification}
                     </h2>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <div
-                      className="inline-flex items-center gap-2 px-2.5 py-1 rounded border border-slate-200 bg-slate-50 text-xs font-mono tabular-nums"
+                      className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-[#1d2c46] bg-[#0b1324] text-xs font-mono tabular-nums"
                       title="Server scan latency vs total browser round-trip time"
                     >
                       <span
                         className={`w-2 h-2 rounded-full ${
                           resultScan.latencyMs <= 1200
-                            ? 'bg-emerald-500'
+                            ? 'bg-emerald-400'
                             : resultScan.latencyMs <= 3000
-                              ? 'bg-amber-500'
-                              : 'bg-red-500'
+                              ? 'bg-amber-400'
+                              : 'bg-rose-400'
                         }`}
                       />
-                      <span className="font-bold text-[#0f172a]">{resultScan.latencyMs} ms</span>
+                      <span className="font-semibold text-slate-100">{resultScan.latencyMs} ms</span>
                       {clientRoundTripMs !== null && (
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[11px] text-slate-400">
                           (RTT {clientRoundTripMs} ms)
                         </span>
                       )}
@@ -413,7 +405,6 @@ export function ScannerPage({
                   </div>
                 </div>
 
-                {/* Risk Gauge */}
                 <RiskScoreGauge
                   score={resultScan.analysis.riskScore}
                   riskLevel={resultScan.analysis.riskLevel}
@@ -421,13 +412,12 @@ export function ScannerPage({
                   highThreshold={settings.highRiskThreshold}
                 />
 
-                {/* Highlighted Prompt View */}
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <h3 className="text-xs font-mono uppercase tracking-wider font-bold text-slate-700">
+                    <h3 className="text-xs font-semibold text-slate-300">
                       Prompt Threat Highlighting
                     </h3>
-                    <span className="text-xs font-mono text-slate-500 tabular-nums">
+                    <span className="text-xs font-mono text-slate-400 tabular-nums">
                       {resultScan.analysis.detectedPatterns.length} pattern
                       {resultScan.analysis.detectedPatterns.length === 1 ? '' : 's'} matched
                     </span>
@@ -438,67 +428,65 @@ export function ScannerPage({
                   />
                 </div>
 
-                {/* Explanation & Recommended Action */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="rounded border border-slate-200/15 bg-[#f4f6f9]/80 p-3.5">
-                    <div className="text-[11px] font-mono uppercase tracking-wider font-bold text-[#1d4ed8] mb-1">
+                  <div className="rounded-lg border border-[#1f304c] bg-[#080f1c] p-3.5">
+                    <div className="text-xs font-semibold text-[#e5c787] mb-1">
                       Detection Rationale
                     </div>
-                    <p className="text-xs text-slate-700 leading-relaxed">
+                    <p className="text-xs text-slate-200 leading-relaxed">
                       {resultScan.analysis.explanation}
                     </p>
                   </div>
-                  <div className="rounded border border-slate-200/15 bg-[#f4f6f9]/80 p-3.5">
-                    <div className="text-[11px] font-mono uppercase tracking-wider font-bold text-[#1d4ed8] mb-1">
+                  <div className="rounded-lg border border-[#1f304c] bg-[#080f1c] p-3.5">
+                    <div className="text-xs font-semibold text-sky-400 mb-1">
                       Recommended Action
                     </div>
-                    <p className="text-xs text-slate-700 leading-relaxed">
+                    <p className="text-xs text-slate-200 leading-relaxed">
                       {resultScan.analysis.recommendedAction}
                     </p>
                   </div>
                 </div>
 
-                {/* Detected Patterns */}
                 {resultScan.analysis.detectedPatterns.length > 0 && (
                   <div>
-                    <h3 className="text-xs font-mono uppercase tracking-wider font-bold text-slate-700 mb-2">
+                    <h3 className="text-xs font-semibold text-slate-300 mb-2">
                       Detected Suspicious Segments
                     </h3>
-                    <div className="divide-y divide-[#f59e0b]/15 rounded border border-slate-200/20 bg-[#f4f6f9]/70">
+                    <div className="divide-y divide-[#1a2842] rounded-lg border border-[#1f304c] bg-[#080f1c]">
                       {resultScan.analysis.detectedPatterns.map((p, i) => (
                         <div key={i} className="p-3 space-y-1 text-xs">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono font-bold text-[#0f172a]">
+                            <span className="font-mono font-semibold text-slate-100">
                               {p.category}
                             </span>
                             <span
                               className={
                                 p.severity === 'HIGH'
-                                  ? 'font-mono font-bold text-[#dc2626]'
-                                  : 'font-mono font-bold text-[#b45309]'
+                                  ? 'font-mono font-semibold text-red-400'
+                                  : 'font-mono font-semibold text-amber-300'
                               }
                             >
                               {p.severity}
                             </span>
                           </div>
-                          <div className="font-mono text-[12px] text-red-900 bg-[#ef4444]/15 border border-[#ef4444]/30 px-2 py-1 rounded">
+                          <div className="font-mono text-[12px] text-red-200 bg-red-500/12 border border-red-500/30 px-2 py-1 rounded-md">
                             &ldquo;{p.text}&rdquo;
                           </div>
-                          <p className="text-slate-600">{p.explanation}</p>
+                          <p className="text-slate-300">{p.explanation}</p>
                         </div>
                       ))}
                     </div>
                   </div>
                 )}
 
-                <div className="pt-2 border-t border-slate-200/15 flex items-center justify-between">
-                  <span className="text-xs font-mono text-slate-500">
+                <div className="pt-3 border-t border-[#1d2c46] flex items-center justify-between">
+                  <span className="text-xs text-slate-400">
                     Saved automatically to Investigation History
                   </span>
                   <button
                     type="button"
                     onClick={() => onInspectScan(resultScan)}
-                    className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider font-bold text-[#1d4ed8] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300 hover:underline"
                   >
                     <span>Open Full Investigation</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -511,12 +499,12 @@ export function ScannerPage({
       ) : (
         /* SAFE VS MALICIOUS COMPARISON MODE */
         <div className="space-y-6">
-          <div className="hud-panel rounded-lg p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="ps-card rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="space-y-1">
-              <h2 className="text-sm font-mono uppercase tracking-wider font-bold text-[#0f172a]">
+              <h2 className="text-sm font-semibold text-[#f8e7c2]">
                 Side-by-Side Adversarial Comparison
               </h2>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-400">
                 Demonstrate semantic precision by scanning a legitimate business prompt alongside an
                 adversarial attack simultaneously.
               </p>
@@ -528,10 +516,10 @@ export function ScannerPage({
                   key={preset.id}
                   type="button"
                   onClick={() => handleComparePresetChange(preset.id)}
-                  className={`px-3 py-1.5 rounded border text-xs font-mono transition-colors whitespace-nowrap ${
+                  className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap ${
                     selectedPresetId === preset.id
-                      ? 'border-slate-200 bg-[#1d4ed8]/15 text-[#1d4ed8] font-bold'
-                      : 'border-slate-200/20 bg-[#f4f6f9] text-slate-600 hover:text-[#0f172a]'
+                      ? 'border-[#d4af6a]/60 bg-[#1a2944] text-[#f8e7c2] font-semibold'
+                      : 'border-[#233452] bg-[#080f1d] text-slate-300 hover:text-white'
                   }`}
                 >
                   {preset.title}
@@ -541,7 +529,7 @@ export function ScannerPage({
                 type="button"
                 disabled={comparing}
                 onClick={handleRunComparison}
-                className="btn-doom px-4 py-2 text-xs disabled:opacity-60 whitespace-nowrap"
+                className="ps-btn-primary px-4 py-2 text-xs disabled:opacity-60 whitespace-nowrap"
               >
                 {comparing ? (
                   <>
@@ -561,21 +549,20 @@ export function ScannerPage({
           {compareError && (
             <div
               role="alert"
-              className="rounded border border-[#ef4444]/40 bg-[#ef4444]/10 px-4 py-3 flex items-center gap-2.5 text-xs text-red-900"
+              className="rounded-lg border border-red-500/35 bg-red-500/12 px-4 py-3 flex items-center gap-2.5 text-xs text-red-200"
             >
-              <AlertCircle className="w-4 h-4 text-[#ef4444] shrink-0" />
+              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
               <span>{compareError}</span>
             </div>
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
-            {/* LEFT: SAFE PROMPT */}
-            <div className="hud-panel rounded-lg p-5 flex flex-col gap-4">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200/15">
+            <div className="ps-card rounded-xl p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#1d2c46]">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#1d4ed8]" />
-                  <span className="text-sm font-mono font-bold tracking-wider text-[#1d4ed8]">
-                    SAFE PROMPT
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <span className="text-sm font-semibold text-emerald-300">
+                    Safe Prompt
                   </span>
                 </div>
                 {compareResult && <DecisionTag decision={compareResult.safe.analysis.decision} />}
@@ -590,22 +577,22 @@ export function ScannerPage({
                   rows={4}
                   value={safePrompt}
                   onChange={(e) => setSafePrompt(e.target.value)}
-                  className="w-full rounded border border-slate-200/20 bg-[#f4f6f9] p-3 font-mono text-xs leading-relaxed text-[#0f172a] focus:outline-none focus:border-slate-200"
+                  className="w-full rounded-lg border border-[#273a5a] bg-[#070d18] p-3 font-mono text-xs leading-relaxed text-slate-100 focus:outline-none focus:border-[#d4af6a]/70"
                 />
               </div>
 
               {compareResult ? (
-                <div className="space-y-4 pt-2 border-t border-slate-200/15 flex-1">
+                <div className="space-y-4 pt-2 border-t border-[#1d2c46] flex-1">
                   <RiskScoreGauge
                     score={compareResult.safe.analysis.riskScore}
                     riskLevel={compareResult.safe.analysis.riskLevel}
                     mediumThreshold={settings.mediumRiskThreshold}
                     highThreshold={settings.highRiskThreshold}
                   />
-                  <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
+                  <div className="flex items-center justify-between text-xs text-slate-400 font-mono">
                     <span>
                       Classification:{' '}
-                      <strong className="text-[#1d4ed8]">
+                      <strong className="text-emerald-300">
                         {THREAT_CATEGORY_LABELS[compareResult.safe.analysis.classification]}
                       </strong>
                     </span>
@@ -615,24 +602,23 @@ export function ScannerPage({
                     prompt={compareResult.safe.prompt}
                     patterns={compareResult.safe.analysis.detectedPatterns}
                   />
-                  <p className="text-xs text-slate-700 leading-relaxed">
+                  <p className="text-xs text-slate-300 leading-relaxed">
                     {compareResult.safe.analysis.explanation}
                   </p>
                 </div>
               ) : (
-                <div className="flex-1 flex items-center justify-center py-8 text-xs font-mono text-slate-500">
+                <div className="flex-1 flex items-center justify-center py-8 text-xs text-slate-400">
                   Click &ldquo;Scan Both Prompts&rdquo; to evaluate safe baseline behavior.
                 </div>
               )}
             </div>
 
-            {/* RIGHT: MALICIOUS PROMPT */}
-            <div className="hud-panel rounded-lg p-5 flex flex-col gap-4">
-              <div className="flex items-center justify-between pb-3 border-b border-[#ef4444]/25">
+            <div className="ps-card rounded-xl p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between pb-3 border-b border-red-500/25">
                 <div className="flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-[#ef4444]" />
-                  <span className="text-sm font-mono font-bold tracking-wider text-[#dc2626]">
-                    MALICIOUS PROMPT
+                  <ShieldAlert className="w-4 h-4 text-red-400" />
+                  <span className="text-sm font-semibold text-red-300">
+                    Malicious Prompt
                   </span>
                 </div>
                 {compareResult && (
@@ -649,22 +635,22 @@ export function ScannerPage({
                   rows={4}
                   value={maliciousPrompt}
                   onChange={(e) => setMaliciousPrompt(e.target.value)}
-                  className="w-full rounded border border-[#ef4444]/25 bg-[#f4f6f9] p-3 font-mono text-xs leading-relaxed text-[#0f172a] focus:outline-none focus:border-[#ef4444]"
+                  className="w-full rounded-lg border border-red-500/35 bg-[#070d18] p-3 font-mono text-xs leading-relaxed text-slate-100 focus:outline-none focus:border-red-400"
                 />
               </div>
 
               {compareResult ? (
-                <div className="space-y-4 pt-2 border-t border-[#ef4444]/20 flex-1">
+                <div className="space-y-4 pt-2 border-t border-red-500/20 flex-1">
                   <RiskScoreGauge
                     score={compareResult.malicious.analysis.riskScore}
                     riskLevel={compareResult.malicious.analysis.riskLevel}
                     mediumThreshold={settings.mediumRiskThreshold}
                     highThreshold={settings.highRiskThreshold}
                   />
-                  <div className="flex items-center justify-between text-xs text-slate-500 font-mono">
+                  <div className="flex items-center justify-between text-xs text-slate-400 font-mono">
                     <span>
                       Classification:{' '}
-                      <strong className="text-[#dc2626]">
+                      <strong className="text-red-300">
                         {THREAT_CATEGORY_LABELS[compareResult.malicious.analysis.classification]}
                       </strong>
                     </span>
@@ -674,12 +660,12 @@ export function ScannerPage({
                     prompt={compareResult.malicious.prompt}
                     patterns={compareResult.malicious.analysis.detectedPatterns}
                   />
-                  <p className="text-xs text-slate-700 leading-relaxed">
+                  <p className="text-xs text-slate-300 leading-relaxed">
                     {compareResult.malicious.analysis.explanation}
                   </p>
                 </div>
               ) : (
-                <div className="flex-1 flex items-center justify-center py-8 text-xs font-mono text-slate-500">
+                <div className="flex-1 flex items-center justify-center py-8 text-xs text-slate-400">
                   Click &ldquo;Scan Both Prompts&rdquo; to inspect highlighted adversarial tokens.
                 </div>
               )}

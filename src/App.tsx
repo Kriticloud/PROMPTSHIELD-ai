@@ -26,7 +26,6 @@ import {
   type SystemHealthStatus,
 } from './shared/security';
 import { AdminAuthModal } from './components/AdminAuthModal';
-import { DoomsdayBackdrop } from './components/DoomsdayBackdrop';
 import { InvestigationDrawer } from './components/InvestigationDrawer';
 import { SecurityGate } from './components/SecurityGate';
 import { Sidebar, type NavRoute } from './components/Sidebar';
@@ -83,6 +82,12 @@ export default function App() {
   useEffect(() => {
     void refreshData();
   }, [refreshData]);
+
+  useEffect(() => {
+    if (!showGate) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, [showGate, activeRoute]);
 
   const runWithAdminAuth = useCallback(async (action: () => Promise<void>) => {
     if (!hasAdminSessionToken()) {
@@ -161,18 +166,34 @@ export default function App() {
   );
 
   return (
-    <div className="min-h-screen flex bg-[#f4f6f9] text-[#0f172a] relative overflow-x-clip">
-      {showGate && <SecurityGate holdDurationMs={2400} onComplete={() => setShowGate(false)} />}
-      <DoomsdayBackdrop />
+    <div
+      className="min-h-screen flex bg-[#060a12] text-slate-100 relative overflow-x-clip"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 75% 42% at 55% 0%, rgba(212, 175, 106, 0.065) 0%, rgba(37, 99, 235, 0.045) 45%, transparent 78%)',
+      }}
+    >
+      {showGate && (
+        <SecurityGate holdDurationMs={2400} onComplete={() => setShowGate(false)} />
+      )}
+
       <Sidebar
         activeRoute={activeRoute}
         onNavigate={setActiveRoute}
         settings={settings}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        onReplayVault={() => {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+          setShowGate(true);
+        }}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col relative z-10">
+      <div
+        className={`flex-1 min-w-0 flex flex-col relative z-10 transition-opacity duration-700 ease-out ${
+          showGate ? 'opacity-20' : 'opacity-100'
+        }`}
+      >
         <Topbar
           activeRoute={activeRoute}
           settings={settings}
@@ -195,8 +216,10 @@ export default function App() {
               {activeRoute === 'overview' && (
                 <OverviewPage
                   scans={scans}
+                  settings={settings}
                   health={health}
                   loading={loading}
+                  defer3D={showGate}
                   onNavigate={setActiveRoute}
                   onInspectScan={setInspectedScan}
                   onClearDemo={handleClearDemo}
