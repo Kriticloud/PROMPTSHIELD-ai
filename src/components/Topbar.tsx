@@ -5,7 +5,11 @@ import {
   CheckCircle2,
   ChevronDown,
   Menu,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   ShieldAlert,
+  Sun,
   User,
 } from 'lucide-react';
 import {
@@ -21,6 +25,10 @@ interface TopbarProps {
   settings: SecurityPolicySettings;
   health: SystemHealthStatus | null;
   scans: ScanRecord[];
+  theme: 'dark' | 'light';
+  sidebarCollapsed: boolean;
+  onToggleTheme: () => void;
+  onToggleSidebar: () => void;
   onOpenMobileMenu: () => void;
   onNavigate: (route: NavRoute) => void;
   onInspectScan: (scan: ScanRecord) => void;
@@ -31,6 +39,10 @@ export function Topbar({
   settings,
   health,
   scans,
+  theme,
+  sidebarCollapsed,
+  onToggleTheme,
+  onToggleSidebar,
   onOpenMobileMenu,
   onNavigate,
   onInspectScan,
@@ -69,23 +81,38 @@ export function Topbar({
   }, []);
 
   const aiOperational = health?.aiService === 'OPERATIONAL';
+  const ActiveIcon = activeNav?.icon;
 
   return (
-    <header className="h-16 bg-[#080e1b] border-b border-[#1c2b45] px-4 sm:px-6 flex items-center justify-between gap-6 shrink-0 relative z-20 shadow-[inset_0_-1px_0_rgba(212,175,106,0.1)]">
-      {/* Left: Mobile menu + Breadcrumb */}
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="ps-topbar h-16 bg-[#080e1b] border-b border-[#1c2b45] px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 shrink-0 relative z-20 shadow-[inset_0_-1px_0_rgba(212,175,106,0.1)]">
+      {/* Left: Mobile menu / Desktop sidebar toggle + Breadcrumb */}
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open navigation menu"
-          className="lg:hidden p-2 -ml-2 rounded-lg text-slate-300 hover:text-[#f8e7c2] hover:bg-[#121e33] transition-colors"
+          className="lg:hidden p-2 -ml-1 rounded-lg text-cyan-400 hover:bg-[#121e33]/40 transition-colors cursor-pointer"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-2 lg:hidden">
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          aria-label={sidebarCollapsed ? 'Expand navigation bar' : 'Collapse navigation bar'}
+          title={sidebarCollapsed ? 'Expand navigation bar' : 'Collapse navigation bar'}
+          className="hidden lg:inline-flex p-2 -ml-2 rounded-lg text-cyan-400 hover:bg-[#121e33]/50 border border-transparent hover:border-[#243654] transition-colors cursor-pointer"
+        >
+          {sidebarCollapsed ? (
+            <PanelLeftOpen className="w-4 h-4" />
+          ) : (
+            <PanelLeftClose className="w-4 h-4" />
+          )}
+        </button>
+
+        <div className="flex items-center gap-2 lg:hidden min-w-0">
           <PromptShieldLogoMark className="w-6 h-6 shrink-0" />
-          <span className="font-bold text-sm tracking-wide text-[#f8e7c2] whitespace-nowrap">
+          <span className="font-bold text-sm tracking-wide text-[#f8e7c2] whitespace-nowrap truncate">
             PROMPTSHIELD
           </span>
         </div>
@@ -95,18 +122,41 @@ export function Topbar({
           <span className="text-[#d4af6a]/60" aria-hidden="true">
             /
           </span>
+          {ActiveIcon && (
+            <ActiveIcon className={`w-4 h-4 shrink-0 ${activeNav?.iconColor ?? 'text-cyan-400'}`} />
+          )}
           <span className="text-[#f8e7c2] font-semibold truncate">
             {activeNav?.label ?? 'Overview'}
           </span>
         </nav>
       </div>
 
-      {/* Right: Operational context, Alerts, Operator Menu */}
-      <div className="flex items-center gap-3 shrink-0">
+      {/* Right: Operational context, Theme Toggle, Alerts, Operator Menu */}
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
+          className="ps-surface-muted inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#243654] bg-[#0d1626] text-xs font-medium text-slate-200 hover:border-[#d4af6a]/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+        >
+          {theme === 'dark' ? (
+            <>
+              <Sun className="w-3.5 h-3.5 text-amber-400" />
+              <span className="hidden sm:inline">Light</span>
+            </>
+          ) : (
+            <>
+              <Moon className="w-3.5 h-3.5 text-indigo-500" />
+              <span className="hidden sm:inline">Dark</span>
+            </>
+          )}
+        </button>
+
         <button
           type="button"
           onClick={() => onNavigate('settings')}
-          className="hidden md:inline-flex items-center gap-2 text-xs font-medium text-slate-300 hover:text-[#f8e7c2] px-3 py-1.5 rounded-lg border border-[#243654] bg-[#0d1626] hover:border-[#d4af6a]/45 transition-colors whitespace-nowrap shrink-0"
+          className="ps-surface-muted hidden md:inline-flex items-center gap-2 text-xs font-medium text-slate-300 hover:text-[#f8e7c2] px-3 py-1.5 rounded-lg border border-[#243654] bg-[#0d1626] hover:border-[#d4af6a]/45 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
         >
           {aiOperational ? (
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />

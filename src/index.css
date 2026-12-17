@@ -108,6 +108,147 @@
   outline-offset: 2px;
 }
 
+/* ============================================================================
+   Light Theme Overrides (Comprehensive across all pages, drawers & modals;
+   explicitly preserves dark 3D FirewallVisualization & SecurityGate)
+   ============================================================================ */
+html[data-theme="light"] {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  color-scheme: light;
+}
+
+html[data-theme="light"] body {
+  background-color: #f1f5f9;
+  color: #0f172a;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.4);
+}
+
+html[data-theme="light"] .ps-app-shell {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  background-image: radial-gradient(
+    ellipse 75% 42% at 55% 0%,
+    rgba(37, 99, 235, 0.08) 0%,
+    rgba(14, 165, 233, 0.05) 45%,
+    transparent 78%
+  ) !important;
+}
+
+html[data-theme="light"] .ps-sidebar {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+html[data-theme="light"] .ps-topbar {
+  background-color: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+}
+
+html[data-theme="light"] .ps-card {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.08) !important;
+}
+
+html[data-theme="light"] .ps-card-hover:hover {
+  border-color: rgba(37, 99, 235, 0.45) !important;
+  box-shadow: 0 10px 24px -10px rgba(37, 99, 235, 0.16) !important;
+}
+
+html[data-theme="light"] .ps-surface-muted {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+}
+
+/* Override hardcoded dark backgrounds across pages, tables, inputs, drawers & modals */
+html[data-theme="light"] .ps-app-shell :is([class*="bg-[#06"], [class*="bg-[#07"], [class*="bg-[#08"], [class*="bg-[#09"], [class*="bg-[#0a"], [class*="bg-[#0b"]):not([data-testid="firewall-visualization"]):not([data-testid="firewall-visualization"] *):not([aria-label="PROMPTSHIELD Security Gate"]):not([aria-label="PROMPTSHIELD Security Gate"] *) {
+  background-color: #f8fafc !important;
+}
+
+html[data-theme="light"] .ps-app-shell :is([class*="bg-[#0c"], [class*="bg-[#0d"], [class*="bg-[#0e"]):not([data-testid="firewall-visualization"]):not([data-testid="firewall-visualization"] *):not([aria-label="PROMPTSHIELD Security Gate"]):not([aria-label="PROMPTSHIELD Security Gate"] *) {
+  background-color: #ffffff !important;
+}
+
+html[data-theme="light"] .ps-app-shell :is([class*="bg-[#12"], [class*="bg-[#13"], [class*="bg-[#17"]):not([data-testid="firewall-visualization"]):not([data-testid="firewall-visualization"] *):not([aria-label="PROMPTSHIELD Security Gate"]):not([aria-label="PROMPTSHIELD Security Gate"] *) {
+  background-color: #eef2ff !important;
+}
+
+/* Override hardcoded dark borders & dividers */
+html[data-theme="light"] .ps-app-shell :is([class*="border-[#1"], [class*="border-[#2"]):not([data-testid="firewall-visualization"]):not([data-testid="firewall-visualization"] *):not([aria-label="PROMPTSHIELD Security Gate"]):not([aria-label="PROMPTSHIELD Security Gate"] *) {
+  border-color: #cbd5e1 !important;
+}
+
+html[data-theme="light"] .ps-app-shell [class*="divide-[#1"] > :not(:first-child) {
+  border-color: #e2e8f0 !important;
+}
+
+/* Override dark-mode text utilities inside light theme (preserving solid colored buttons) */
+html[data-theme="light"] .ps-app-shell :is(.text-slate-100, .text-white):not(.ps-btn-primary):not(.ps-btn-primary *):not([class*="bg-[#2563eb]"]):not([class*="bg-[#2563eb]"] *):not(.bg-emerald-600):not(.bg-emerald-600 *):not([class*="bg-[#FF3B5C]"]):not([class*="bg-[#FF3B5C]"] *):not([data-testid="firewall-visualization"]):not([data-testid="firewall-visualization"] *):not([aria-label="PROMPTSHIELD Security Gate"]):not([aria-label="PROMPTSHIELD Security Gate"] *) {
+  color: #0f172a !important;
+}
+
+html[data-theme="light"] .ps-app-shell .text-slate-200:not([data-testid="firewall-visualization"] *):not([aria-label="PROMPTSHIELD Security Gate"] *) {
+  color: #1e293b !important;
+}
+
+html[data-theme="light"] .ps-app-shell .text-slate-300:not([data-testid="firewall-visualization"] *):not([aria-label="PROMPTSHIELD Security Gate"] *) {
+  color: #334155 !important;
+}
+
+html[data-theme="light"] .ps-app-shell .text-slate-400:not([data-testid="firewall-visualization"] *):not([aria-label="PROMPTSHIELD Security Gate"] *) {
+  color: #475569 !important;
+}
+
+html[data-theme="light"] .ps-app-shell .text-sky-200:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-sky-300:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-sky-400:not([data-testid="firewall-visualization"] *) {
+  color: #0369a1 !important;
+}
+
+html[data-theme="light"] .ps-app-shell .text-amber-200:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-amber-300:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-amber-400:not([data-testid="firewall-visualization"] *) {
+  color: #b45309 !important;
+}
+
+html[data-theme="light"] .ps-app-shell .text-red-200:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-red-300:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-red-400:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-rose-200:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-rose-300:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-rose-400:not([data-testid="firewall-visualization"] *) {
+  color: #b91c1c !important;
+}
+
+html[data-theme="light"] .ps-app-shell .text-emerald-200:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-emerald-300:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-emerald-400:not([data-testid="firewall-visualization"] *) {
+  color: #047857 !important;
+}
+
+html[data-theme="light"] .ps-app-shell .text-cyan-300:not([data-testid="firewall-visualization"] *),
+html[data-theme="light"] .ps-app-shell .text-cyan-400:not([data-testid="firewall-visualization"] *) {
+  color: #0e7490 !important;
+}
+
+html[data-theme="light"] .ps-app-shell .text-\[\#f8e7c2\]:not([aria-label="PROMPTSHIELD Security Gate"] *) {
+  color: #1e3a8a !important;
+}
+
+html[data-theme="light"] .ps-app-shell .text-\[\#e5c787\]:not([aria-label="PROMPTSHIELD Security Gate"] *) {
+  color: #1d4ed8 !important;
+}
+
 /* Secondary Brushed Steel & Champagne Trim Button */
 .ps-btn-secondary {
   display: inline-flex;

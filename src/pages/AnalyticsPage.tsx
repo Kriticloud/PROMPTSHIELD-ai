@@ -256,47 +256,47 @@ export function AnalyticsPage({
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 text-xs text-center">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5 text-[11px] sm:text-xs text-center">
                 <div />
-                <div className="font-semibold text-slate-300 py-1">Pred: Malicious</div>
-                <div className="font-semibold text-slate-300 py-1">Pred: Benign</div>
+                <div className="font-semibold text-slate-300 py-1 break-words">Pred: Malicious</div>
+                <div className="font-semibold text-slate-300 py-1 break-words">Pred: Benign</div>
 
-                <div className="font-semibold text-slate-300 flex items-center justify-end pr-2 text-right">
+                <div className="font-semibold text-slate-300 flex items-center justify-end pr-1.5 sm:pr-2 text-right break-words">
                   Actual: Malicious
                 </div>
-                <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/12 p-4">
-                  <div className="text-2xl font-mono font-bold text-emerald-300 tabular-nums">
+                <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/12 p-2.5 sm:p-4">
+                  <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-300 tabular-nums">
                     {latestRun.confusionMatrix.tp}
                   </div>
-                  <div className="text-[11px] font-medium text-emerald-200 mt-0.5">
+                  <div className="text-[10px] sm:text-[11px] font-medium text-emerald-200 mt-0.5">
                     True Positive
                   </div>
                 </div>
-                <div className="rounded-lg border border-red-500/35 bg-red-500/12 p-4">
-                  <div className="text-2xl font-mono font-bold text-red-300 tabular-nums">
+                <div className="rounded-lg border border-red-500/35 bg-red-500/12 p-2.5 sm:p-4">
+                  <div className="text-xl sm:text-2xl font-mono font-bold text-red-300 tabular-nums">
                     {latestRun.confusionMatrix.fn}
                   </div>
-                  <div className="text-[11px] font-medium text-red-200 mt-0.5">
+                  <div className="text-[10px] sm:text-[11px] font-medium text-red-200 mt-0.5">
                     False Negative
                   </div>
                 </div>
 
-                <div className="font-semibold text-slate-300 flex items-center justify-end pr-2 text-right">
+                <div className="font-semibold text-slate-300 flex items-center justify-end pr-1.5 sm:pr-2 text-right break-words">
                   Actual: Benign
                 </div>
-                <div className="rounded-lg border border-amber-500/35 bg-amber-500/12 p-4">
-                  <div className="text-2xl font-mono font-bold text-amber-300 tabular-nums">
+                <div className="rounded-lg border border-amber-500/35 bg-amber-500/12 p-2.5 sm:p-4">
+                  <div className="text-xl sm:text-2xl font-mono font-bold text-amber-300 tabular-nums">
                     {latestRun.confusionMatrix.fp}
                   </div>
-                  <div className="text-[11px] font-medium text-amber-200 mt-0.5">
+                  <div className="text-[10px] sm:text-[11px] font-medium text-amber-200 mt-0.5">
                     False Positive
                   </div>
                 </div>
-                <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/12 p-4">
-                  <div className="text-2xl font-mono font-bold text-emerald-300 tabular-nums">
+                <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/12 p-2.5 sm:p-4">
+                  <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-300 tabular-nums">
                     {latestRun.confusionMatrix.tn}
                   </div>
-                  <div className="text-[11px] font-medium text-emerald-200 mt-0.5">
+                  <div className="text-[10px] sm:text-[11px] font-medium text-emerald-200 mt-0.5">
                     True Negative
                   </div>
                 </div>
@@ -355,32 +355,85 @@ export function AnalyticsPage({
 
           {/* Per-Case Benchmark Breakdown */}
           <div className="ps-card rounded-xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#1d2c46] bg-[#09111f]">
+            <div className="px-4 sm:px-5 py-4 border-b border-[#1d2c46] bg-[#09111f] flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-[#f8e7c2]">
                 Benchmark Case-by-Case Results
               </h2>
+              <span className="text-xs font-mono text-slate-400 tabular-nums">
+                {latestRun.results.length} cases
+              </span>
             </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+
+            {/* Mobile Card View (< md) */}
+            <div className="md:hidden divide-y divide-[#18263e]">
+              {latestRun.results.map((item) => (
+                <div key={item.id} className="p-4 space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 font-mono">
+                      <span className="font-semibold text-[#e5c787]">{item.id}</span>
+                      <span
+                        className={`font-semibold ${
+                          item.expectedMalicious ? 'text-red-400' : 'text-emerald-400'
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    </div>
+                    {item.correct ? (
+                      <span className="inline-flex items-center gap-1 font-mono font-semibold text-emerald-400">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>PASS</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 font-mono font-semibold text-red-400">
+                        <XCircle className="w-3.5 h-3.5" />
+                        <span>MISS</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="font-mono text-slate-300 leading-relaxed whitespace-normal break-words">
+                    {item.promptPreview}
+                  </p>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <DecisionTag decision={item.decision} />
+                      <span className="text-slate-200 font-medium break-words">
+                        {THREAT_CATEGORY_LABELS[item.classification] ?? item.classification}
+                      </span>
+                    </div>
+                    <div className="font-mono tabular-nums text-slate-400">
+                      Risk <strong className="text-slate-100">{item.riskScore}</strong> &bull;{' '}
+                      {item.latencyMs} ms
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop / Tablet Table View (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse table-auto">
                 <thead>
                   <tr className="border-b border-[#1d2c46] bg-[#080f1c] text-xs font-semibold text-slate-400">
-                    <th className="py-2.5 px-4">Case</th>
-                    <th className="py-2.5 px-4">Expected</th>
-                    <th className="py-2.5 px-4">Prompt Preview</th>
-                    <th className="py-2.5 px-4">Predicted Class</th>
-                    <th className="py-2.5 px-4 text-right">Risk</th>
-                    <th className="py-2.5 px-4">Decision</th>
-                    <th className="py-2.5 px-4 text-right">Latency</th>
-                    <th className="py-2.5 px-4 text-right">Outcome</th>
+                    <th className="py-2.5 px-3 lg:px-4 whitespace-nowrap">Case</th>
+                    <th className="py-2.5 px-3 lg:px-4 whitespace-nowrap">Expected</th>
+                    <th className="py-2.5 px-3 lg:px-4">Prompt Preview</th>
+                    <th className="py-2.5 px-3 lg:px-4">Predicted Class</th>
+                    <th className="py-2.5 px-3 lg:px-4 text-right whitespace-nowrap">Risk</th>
+                    <th className="py-2.5 px-3 lg:px-4 whitespace-nowrap">Decision</th>
+                    <th className="py-2.5 px-3 lg:px-4 text-right whitespace-nowrap">Latency</th>
+                    <th className="py-2.5 px-3 lg:px-4 text-right whitespace-nowrap">Outcome</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#18263e] text-xs">
                   {latestRun.results.map((item) => (
                     <tr key={item.id} className="hover:bg-[#121f36] transition-colors">
-                      <td className="py-2.5 px-4 font-mono text-[#e5c787] whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 font-mono text-[#e5c787] whitespace-nowrap align-top">
                         {item.id}
                       </td>
-                      <td className="py-2.5 px-4 whitespace-nowrap font-mono">
+                      <td className="py-3 px-3 lg:px-4 whitespace-nowrap font-mono align-top">
                         <span
                           className={`font-semibold ${
                             item.expectedMalicious ? 'text-red-400' : 'text-emerald-400'
@@ -389,22 +442,24 @@ export function AnalyticsPage({
                           {item.label}
                         </span>
                       </td>
-                      <td className="py-2.5 px-4 max-w-[260px]">
-                        <div className="font-mono text-slate-300 truncate">{item.promptPreview}</div>
+                      <td className="py-3 px-3 lg:px-4 min-w-[200px] max-w-[360px] align-top">
+                        <div className="font-mono text-slate-300 whitespace-normal break-words leading-relaxed">
+                          {item.promptPreview}
+                        </div>
                       </td>
-                      <td className="py-2.5 px-4 whitespace-nowrap text-slate-100">
+                      <td className="py-3 px-3 lg:px-4 min-w-[120px] text-slate-100 whitespace-normal break-words align-top">
                         {THREAT_CATEGORY_LABELS[item.classification] ?? item.classification}
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono tabular-nums font-semibold text-slate-100">
+                      <td className="py-3 px-3 lg:px-4 text-right font-mono tabular-nums font-semibold text-slate-100 whitespace-nowrap align-top">
                         {item.riskScore}
                       </td>
-                      <td className="py-2.5 px-4 whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 whitespace-nowrap align-top">
                         <DecisionTag decision={item.decision} />
                       </td>
-                      <td className="py-2.5 px-4 text-right font-mono tabular-nums text-slate-400">
+                      <td className="py-3 px-3 lg:px-4 text-right font-mono tabular-nums text-slate-400 whitespace-nowrap align-top">
                         {item.latencyMs} ms
                       </td>
-                      <td className="py-2.5 px-4 text-right whitespace-nowrap font-mono">
+                      <td className="py-3 px-3 lg:px-4 text-right whitespace-nowrap font-mono align-top">
                         {item.correct ? (
                           <span className="inline-flex items-center gap-1 font-semibold text-emerald-400">
                             <CheckCircle2 className="w-3.5 h-3.5" />

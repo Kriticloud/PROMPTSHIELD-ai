@@ -42,6 +42,37 @@ export default function App() {
   const [showGate, setShowGate] = useState(true);
   const [activeRoute, setActiveRoute] = useState<NavRoute>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('promptshield_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('promptshield_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('promptshield_theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('promptshield_sidebar_collapsed', String(sidebarCollapsed));
+    } catch {
+      // ignore storage errors
+    }
+  }, [sidebarCollapsed]);
 
   const [scans, setScans] = useState<ScanRecord[]>([]);
   const [settings, setSettings] = useState<SecurityPolicySettings>(DEFAULT_POLICY_SETTINGS);
@@ -167,7 +198,7 @@ export default function App() {
 
   return (
     <div
-      className="min-h-screen flex bg-[#060a12] text-slate-100 relative overflow-x-clip"
+      className="ps-app-shell min-h-screen flex bg-[#060a12] text-slate-100 relative overflow-x-clip"
       style={{
         backgroundImage:
           'radial-gradient(ellipse 75% 42% at 55% 0%, rgba(212, 175, 106, 0.065) 0%, rgba(37, 99, 235, 0.045) 45%, transparent 78%)',
@@ -183,6 +214,7 @@ export default function App() {
         settings={settings}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        collapsed={sidebarCollapsed}
         onReplayVault={() => {
           window.scrollTo({ top: 0, behavior: 'auto' });
           setShowGate(true);
@@ -199,12 +231,16 @@ export default function App() {
           settings={settings}
           health={health}
           scans={scans}
+          theme={theme}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onToggleSidebar={() => setSidebarCollapsed((c) => !c)}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onNavigate={setActiveRoute}
           onInspectScan={setInspectedScan}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto min-w-0 overflow-x-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeRoute}

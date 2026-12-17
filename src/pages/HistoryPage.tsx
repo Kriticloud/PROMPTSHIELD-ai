@@ -194,17 +194,81 @@ export function HistoryPage({
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+            {/* Mobile Card View (< md) */}
+            <div className="md:hidden divide-y divide-[#18263e]">
+              {paginated.map((scan) => (
+                <div key={scan.id} className="p-4 space-y-2.5 text-xs">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="font-mono min-w-0">
+                      <div className="font-semibold text-[#e5c787]">{scan.id}</div>
+                      <div className="text-[11px] text-slate-400 break-words">
+                        {scan.applicationId}
+                        {scan.isDemo ? ' · Demo' : ''}
+                      </div>
+                    </div>
+                    <span className="font-mono tabular-nums text-[11px] text-slate-400 whitespace-nowrap">
+                      {new Date(scan.timestamp).toLocaleString([], {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
+
+                  <p className="font-mono text-slate-300 leading-relaxed whitespace-normal break-words">
+                    {scan.prompt}
+                  </p>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <DecisionTag decision={scan.analysis.decision} />
+                      <span className="font-semibold text-slate-100 break-words">
+                        {THREAT_CATEGORY_LABELS[scan.analysis.classification] ??
+                          scan.analysis.classification}
+                      </span>
+                      <RiskLevelLabel level={scan.analysis.riskLevel} />
+                    </div>
+                    <span className="font-mono tabular-nums font-semibold text-slate-100">
+                      {scan.analysis.riskScore}/100
+                    </span>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-4 pt-1 border-t border-[#18263e]/60">
+                    <button
+                      type="button"
+                      onClick={() => onInspectScan(scan)}
+                      className="text-xs font-semibold text-sky-400 hover:text-sky-300 hover:underline cursor-pointer"
+                    >
+                      Details
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deletingId === scan.id}
+                      onClick={(e) => handleDelete(e, scan.id)}
+                      aria-label={`Delete investigation ${scan.id}`}
+                      className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-red-400 transition-colors disabled:opacity-40 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop / Tablet Table View (>= md) */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse table-auto">
                 <thead>
                   <tr className="border-b border-[#1d2c46] bg-[#09111f] text-xs font-semibold text-slate-400">
-                    <th className="py-3 px-4">Investigation ID</th>
-                    <th className="py-3 px-4">Submitted Prompt</th>
-                    <th className="py-3 px-4">Classification</th>
-                    <th className="py-3 px-4 text-right">Risk Score</th>
-                    <th className="py-3 px-4">Decision</th>
-                    <th className="py-3 px-4">Timestamp</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
+                    <th className="py-3 px-3 lg:px-4 whitespace-nowrap">Investigation ID</th>
+                    <th className="py-3 px-3 lg:px-4">Submitted Prompt</th>
+                    <th className="py-3 px-3 lg:px-4">Classification</th>
+                    <th className="py-3 px-3 lg:px-4 text-right whitespace-nowrap">Risk Score</th>
+                    <th className="py-3 px-3 lg:px-4 whitespace-nowrap">Decision</th>
+                    <th className="py-3 px-3 lg:px-4 whitespace-nowrap">Timestamp</th>
+                    <th className="py-3 px-3 lg:px-4 text-right whitespace-nowrap">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#18263e] text-xs">
@@ -213,30 +277,32 @@ export function HistoryPage({
                       key={scan.id}
                       className="hover:bg-[#121f36] transition-colors"
                     >
-                      <td className="py-3 px-4 font-mono whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 font-mono whitespace-nowrap align-top">
                         <div className="font-semibold text-[#e5c787]">{scan.id}</div>
                         <div className="text-[11px] text-slate-400">
                           {scan.applicationId}
                           {scan.isDemo ? ' · Demo' : ''}
                         </div>
                       </td>
-                      <td className="py-3 px-4 max-w-[300px]">
-                        <div className="font-mono text-slate-300 truncate">{scan.prompt}</div>
+                      <td className="py-3 px-3 lg:px-4 min-w-[220px] max-w-[380px] align-top">
+                        <div className="font-mono text-slate-300 whitespace-normal break-words leading-relaxed">
+                          {scan.prompt}
+                        </div>
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 min-w-[140px] whitespace-normal break-words align-top">
                         <div className="font-semibold text-slate-100 mb-0.5">
                           {THREAT_CATEGORY_LABELS[scan.analysis.classification] ??
                             scan.analysis.classification}
                         </div>
                         <RiskLevelLabel level={scan.analysis.riskLevel} />
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-100 whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 text-right font-mono tabular-nums font-semibold text-slate-100 whitespace-nowrap align-top">
                         {scan.analysis.riskScore}/100
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 whitespace-nowrap align-top">
                         <DecisionTag decision={scan.analysis.decision} />
                       </td>
-                      <td className="py-3 px-4 font-mono tabular-nums text-slate-400 whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 font-mono tabular-nums text-slate-400 whitespace-nowrap align-top">
                         {new Date(scan.timestamp).toLocaleString([], {
                           month: 'short',
                           day: 'numeric',
@@ -244,12 +310,12 @@ export function HistoryPage({
                           minute: '2-digit',
                         })}
                       </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <td className="py-3 px-3 lg:px-4 text-right whitespace-nowrap align-top">
                         <div className="inline-flex items-center gap-3">
                           <button
                             type="button"
                             onClick={() => onInspectScan(scan)}
-                            className="text-xs font-semibold text-sky-400 hover:text-sky-300 hover:underline"
+                            className="text-xs font-semibold text-sky-400 hover:text-sky-300 hover:underline cursor-pointer"
                           >
                             Details
                           </button>
@@ -258,7 +324,7 @@ export function HistoryPage({
                             disabled={deletingId === scan.id}
                             onClick={(e) => handleDelete(e, scan.id)}
                             aria-label={`Delete investigation ${scan.id}`}
-                            className="text-slate-500 hover:text-red-400 transition-colors disabled:opacity-40"
+                            className="text-slate-500 hover:text-red-400 transition-colors disabled:opacity-40 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -270,7 +336,7 @@ export function HistoryPage({
               </table>
             </div>
 
-            <div className="px-4 py-3 border-t border-[#1d2c46] bg-[#09111f] flex items-center justify-between text-xs text-slate-400">
+            <div className="px-4 py-3 border-t border-[#1d2c46] bg-[#09111f] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
               <span className="font-mono tabular-nums">
                 Page {safePage} of {totalPages}
               </span>
