@@ -162,7 +162,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex bg-[#f4f6f9] text-[#0f172a] relative overflow-x-clip">
-      {showGate && <SecurityGate holdDurationMs={2000} onComplete={() => setShowGate(false)} />}
+      {showGate && <SecurityGate holdDurationMs={2400} onComplete={() => setShowGate(false)} />}
       <DoomsdayBackdrop />
       <Sidebar
         activeRoute={activeRoute}

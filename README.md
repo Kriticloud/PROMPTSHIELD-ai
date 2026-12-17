@@ -57,9 +57,10 @@ flowchart LR
 <details open>
 <summary><strong>Click to expand the 4 Token-Saving Mechanisms in the Codebase</strong></summary>
 
-1. **Tier 1 — SHA-256 Policy-Aware SQLite Cache (`0 LLM Tokens`)**
+1. **Tier 1 — In-Memory Hot Cache + SHA-256 Policy-Aware SQLite Cache (`0 LLM Tokens`)**
    - `buildAnalysisCacheKey()` hashes `(normalizedPrompt, policyVersion, modelName, strictMode, enabledCategories)`.
-   - Repeated or identical prompts resolve directly from SQLite without touching the Gemini API.
+   - Hot prompts resolve in sub-millisecond time from the per-store in-memory LRU cache (`512` entries), backed by SQLite persistence, and concurrent identical uncached requests are coalesced via single-flight deduplication.
+   - `GoogleGenAI` client instances are pooled per `(apiKey, timeoutMs)` with fast failover (`3.5s` threshold on `gemini-4-hydrogen`) to `gemini-3.5-flash-lite` for low-latency inspection.
 2. **Tier 2 — Deterministic High-Confidence Short-Circuit (`0 LLM Tokens`)**
    - `analyzeDeterministic()` scans both raw and decoded/normalized text for high-severity signatures (instruction overrides, jailbreaks, prompt extraction, encoded payloads).
    - If `deterministicScore >= policy.highRiskThreshold` and `highRiskAction === 'BLOCK'`, it blocks immediately as `DETERMINISTIC_ONLY`—consuming **zero LLM tokens**.
@@ -80,6 +81,7 @@ flowchart LR
       <h3>🧱 Border-Wall Defense UI</h3>
       <ul>
         <li><strong>Light Perimeter Theme:</strong> High-contrast daylight slate &amp; frosted-glass HUD panels.</li>
+        <li><strong>3D Hinged Launch Security Gate:</strong> Full-screen two-door 3D launch overlay with rotating hexagonal lock, sweeping perimeter scanlines, and circuit-trace motion graphics.</li>
         <li><strong>Non-Blocking Motion Graphics:</strong> Lightweight HTML5 Canvas &amp; SVG border wall deflecting incoming threat tracers without blocking workflow.</li>
         <li><strong>7 Command Sectors:</strong> Overview, AI Threat Scanner, Threat Intelligence, Investigation History, Model Analytics, API Playground, and Settings.</li>
       </ul>
@@ -122,7 +124,7 @@ flowchart LR
 | Sector | Route / Page | What It Does |
 | :--- | :--- | :--- |
 | **01** | **Overview** | Real-time KPI strip, threat activity timeline, category breakdown, recent events, and system health. |
-| **02** | **AI Threat Scanner** | Single-prompt deep inspection + Safe vs. Malicious side-by-side comparison with token highlighting. |
+| **02** | **AI Threat Scanner** | Single-prompt deep inspection + Safe vs. Malicious side-by-side comparison with token highlighting and real-time per-request latency (live stopwatch + server/RTT breakdown). |
 | **03** | **Threat Intelligence** | Attack taxonomy, severity distribution, top matched signatures, and searchable threat feed. |
 | **04** | **Investigation History** | Full forensic audit log with search, category/severity/decision filters, sorting, and JSON dossier drawer. |
 | **05** | **Model Analytics** | Empirical 18-case ground-truth evaluation runner, confusion matrix, and operational latency charts. |

@@ -29,6 +29,8 @@ export interface GeminiClientLike {
 
 export type GeminiClientFactory = (timeoutMs: number) => GeminiClientLike;
 
+const liveClientPool = new Map<string, GeminiClientLike>();
+
 function createLiveGeminiClient(timeoutMs: number): GeminiClientLike {
   const apiKey = getGeminiApiKey();
   if (!apiKey) {
@@ -38,13 +40,24 @@ function createLiveGeminiClient(timeoutMs: number): GeminiClientLike {
       'GEMINI_API_KEY is not configured on the server. Add GEMINI_API_KEY in .env or set GEMINI_MODE=mock.',
     );
   }
-  return new GoogleGenAI({
+  const poolKey = `${apiKey}:${timeoutMs}`;
+  const cached = liveClientPool.get(poolKey);
+  if (cached) {
+    return cached;
+  }
+  const client = new GoogleGenAI({
     apiKey,
     httpOptions: {
       timeout: timeoutMs,
       headers: { 'User-Agent': 'aistudio-build' },
     },
   }) as unknown as GeminiClientLike;
+  if (liveClientPool.size >= 16) {
+    const oldestKey = liveClientPool.keys().next().value;
+    if (oldestKey) liveClientPool.delete(oldestKey);
+  }
+  liveClientPool.set(poolKey, client);
+  return client;
 }
 
 export function resolveConfiguredGeminiFactory(config: ServerConfig = loadServerConfig()): {
@@ -286,7 +299,7 @@ async function invokeWithFlashLiteRetry(
   } catch (err) {
     if (err instanceof ApiError && err.code === 'MISSING_API_KEY') throw err;
     if (isTransientUnavailable(err)) {
-      await new Promise((r) => setTimeout(r, 300 + Math.floor(Math.random() * 250)));
+      await new Promise((r) => setTimeout(r, 100 + Math.floor(Math.random() * 80)));
       return await invokeModelWithTimeout(
         clientFactory,
         'gemini-3.5-flash-lite',
@@ -348,7 +361,7 @@ export async function analyzeSemanticWithGemini(
           ANALYSIS_SYSTEM_INSTRUCTION,
           policy.thinkingLevel || 'low',
           primaryModel === 'gemini-4-hydrogen'
-            ? Math.min(8000, config.geminiTimeoutMs)
+            ? Math.min(3500, config.geminiTimeoutMs)
             : config.geminiTimeoutMs,
           true,
         );

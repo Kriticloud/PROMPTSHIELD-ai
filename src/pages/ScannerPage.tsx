@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeftRight,
   CheckCircle2,
+  Clock,
   Eraser,
   ExternalLink,
   Loader2,
@@ -45,6 +46,24 @@ export function ScannerPage({
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
   const [resultScan, setResultScan] = useState<ScanRecord | null>(null);
+  const [liveElapsedMs, setLiveElapsedMs] = useState<number>(0);
+  const [clientRoundTripMs, setClientRoundTripMs] = useState<number | null>(null);
+  const scanStartRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!scanning) return;
+    const start = performance.now();
+    scanStartRef.current = start;
+    setLiveElapsedMs(0);
+
+    const timer = window.setInterval(() => {
+      setLiveElapsedMs(Math.round(performance.now() - start));
+    }, 30);
+
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [scanning]);
 
   // Comparison state
   const [selectedPresetId, setSelectedPresetId] = useState(COMPARISON_PRESETS[0].id);
@@ -68,13 +87,16 @@ export function ScannerPage({
     }
 
     setScanError(null);
+    setClientRoundTripMs(null);
     setScanning(true);
+    const reqStart = performance.now();
     try {
       const response = await analyzePromptRequest({
         prompt: trimmed,
         applicationId,
         source: 'scanner',
       });
+      setClientRoundTripMs(Math.max(1, Math.round(performance.now() - reqStart)));
       setResultScan(response.scan);
       onScanCreated(response.scan);
     } catch (err) {
@@ -288,6 +310,7 @@ export function ScannerPage({
                   setPrompt('');
                   setScanError(null);
                   setResultScan(null);
+                  setClientRoundTripMs(null);
                 }}
                 disabled={scanning || (!prompt && !resultScan)}
                 className="btn-trace px-3.5 py-2 text-xs disabled:opacity-40"
@@ -320,9 +343,15 @@ export function ScannerPage({
           <div className="xl:col-span-6 hud-panel rounded-lg p-5 space-y-5">
             {scanning ? (
               <div className="space-y-4 py-6" aria-busy="true">
-                <div className="flex items-center gap-3 text-sm font-mono text-[#1d4ed8]">
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Inspecting prompt inside isolated Gemini firewall sandbox...</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3 text-sm font-mono text-[#1d4ed8]">
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Inspecting prompt inside isolated Gemini firewall sandbox...</span>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#1d4ed8]/10 border border-[#1d4ed8]/25 text-xs font-mono font-bold text-[#1d4ed8] tabular-nums">
+                    <Clock className="w-3.5 h-3.5 animate-pulse" />
+                    <span>{liveElapsedMs} ms</span>
+                  </div>
                 </div>
                 <div className="h-24 rounded bg-[#1d4ed8]/10 animate-pulse" />
                 <div className="h-16 rounded bg-[#1d4ed8]/10 animate-pulse" />
@@ -359,7 +388,29 @@ export function ScannerPage({
                         resultScan.analysis.classification}
                     </h2>
                   </div>
-                  <DecisionTag decision={resultScan.analysis.decision} size="md" />
+                  <div className="flex items-center gap-2.5">
+                    <div
+                      className="inline-flex items-center gap-2 px-2.5 py-1 rounded border border-slate-200 bg-slate-50 text-xs font-mono tabular-nums"
+                      title="Server scan latency vs total browser round-trip time"
+                    >
+                      <span
+                        className={`w-2 h-2 rounded-full ${
+                          resultScan.latencyMs <= 1200
+                            ? 'bg-emerald-500'
+                            : resultScan.latencyMs <= 3000
+                              ? 'bg-amber-500'
+                              : 'bg-red-500'
+                        }`}
+                      />
+                      <span className="font-bold text-[#0f172a]">{resultScan.latencyMs} ms</span>
+                      {clientRoundTripMs !== null && (
+                        <span className="text-[11px] text-slate-500">
+                          (RTT {clientRoundTripMs} ms)
+                        </span>
+                      )}
+                    </div>
+                    <DecisionTag decision={resultScan.analysis.decision} size="md" />
+                  </div>
                 </div>
 
                 {/* Risk Gauge */}
