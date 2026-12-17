@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Activity,
   BarChart3,
+  DoorOpen,
   History,
   LayoutDashboard,
   Radar,
@@ -43,6 +44,7 @@ interface SidebarProps {
   settings: SecurityPolicySettings;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  onReplayVault?: () => void;
 }
 
 export function PromptShieldLogoMark({ className = 'w-8 h-8' }: { className?: string }) {
@@ -97,6 +99,7 @@ export function Sidebar({
   settings,
   mobileOpen,
   onCloseMobile,
+  onReplayVault,
 }: SidebarProps) {
   const navContent = (
     <div className="flex flex-col h-full bg-[#0b192c] text-slate-100 w-64 shrink-0 border-r border-[#1a2f4b]">
@@ -180,6 +183,20 @@ export function Sidebar({
             </div>
           </div>
         </div>
+
+        {onReplayVault && (
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMobile();
+              onReplayVault();
+            }}
+            className="w-full flex items-center justify-center gap-2 pt-2.5 border-t border-[#1e3a5f] text-[11px] font-medium text-sky-300 hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <DoorOpen className="w-3.5 h-3.5" />
+            <span>Replay Vault Door</span>
+          </button>
+        )}
       </div>
     </div>
   );
