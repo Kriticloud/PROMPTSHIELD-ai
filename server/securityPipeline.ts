@@ -16,6 +16,7 @@ import {
 import { enforceSecurityPolicy, handleAiAnalysisFailure } from './policyEngine.ts';
 import { redactForStorage } from './redaction.ts';
 import { computeHybridRisk } from './riskEngine.ts';
+import type { SignalMatchResult } from './signalCache.ts';
 import { store, type PromptShieldStore } from './store.ts';
 import {
   ApiError,
@@ -43,6 +44,7 @@ export interface AnalysisPipelineOutput {
   persisted: boolean;
   latencyMs: number;
   normalizedPrompt: NormalizedPrompt;
+  signalTelemetry?: SignalMatchResult;
 }
 
 type SemanticCallResult = Awaited<ReturnType<typeof analyzeSemanticWithGemini>>;
@@ -118,6 +120,9 @@ export async function runSecurityAnalysisPipeline(
   const source: ScanSource = params.source ?? 'api_playground';
 
   const start = performance.now();
+
+  // Additive pre-routing lexical signal telemetry (non-blocking, never auto-blocks)
+  const signalTelemetry = targetStore.scoreCachedSignals(normalizedPrompt.normalized);
 
   // Least-token optimization 1: Check in-memory hot cache, then SQLite prompt cache (0 LLM tokens)
   const cacheKey = buildAnalysisCacheKey(normalizedPrompt.normalized, policy);
@@ -265,6 +270,7 @@ export async function runSecurityAnalysisPipeline(
     persisted,
     latencyMs,
     normalizedPrompt,
+    signalTelemetry,
   };
 }
 
