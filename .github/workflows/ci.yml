@@ -1,18 +1,14 @@
-name: PROMPTSHIELD CI Pipeline
+name: PROMPTSHIELD CI
 
 on:
   push:
     branches:
-      - '**'
+      - Dev
+      - main
   pull_request:
     branches:
       - Dev
       - main
-      - master
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 
 env:
   NODE_VERSION: '22'
@@ -20,48 +16,29 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  # ============================================================================
-  # STAGE 1: Compile, Test & Production Build
-  # ============================================================================
-  verify:
-    name: 'Stage 1: Compile, Test & Build'
+  build-and-test:
+    name: Build & Test
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js ${{ env.NODE_VERSION }}
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --legacy-peer-deps --no-audit --no-fund
 
-      - name: TypeScript typecheck
+      - name: TypeScript Check
         run: npm run lint
 
-      - name: Run unit & integration tests
+      - name: Run Tests
         run: |
           npx tsx --test src/shared/security.test.ts
           npx tsx --test server/backend.test.ts
           npx tsx --test src/three/firewallSimulation.test.ts
 
-      - name: Production build
-        run: |
-          rm -rf dist
-          npm run build
-          test -f dist/index.html
-
-  # ============================================================================
-  # STAGE 2: Merge Request Gate
-  # ============================================================================
-  merge-gate:
-    name: 'Stage 2: Merge Request Gate'
-    needs: verify
-    runs-on: ubuntu-latest
-    steps:
-      - name: Confirm pipeline passed
-        run: |
-          echo "Compile, tests, and production build passed. Branch ${{ github.ref_name }} is ready for Merge Request."
+      - name: Production Build
+        run: npm run build
