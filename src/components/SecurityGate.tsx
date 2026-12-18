@@ -308,7 +308,7 @@ export function SecurityGate({
       className={`fixed inset-0 z-[9999] flex overflow-hidden select-none ${
         isOpening ? 'pointer-events-none' : 'pointer-events-auto cursor-pointer'
       }`}
-      aria-label="PROMPTSHIELD Silver Vault Security Gate"
+      aria-label="PROMPTSHIELD Security Gate"
       role="dialog"
       aria-modal="true"
     >
@@ -329,8 +329,8 @@ export function SecurityGate({
       >
         <VaultDoorSurface side="left" isOpening={isOpening} />
 
-        <div className="relative z-10 h-full flex flex-col justify-between p-8 sm:p-14 text-slate-800 font-mono text-xs">
-          <div className="inline-flex items-center gap-2.5 self-start px-3 py-1.5 rounded bg-slate-900/85 text-slate-100 border border-slate-600/80 shadow-sm tracking-widest uppercase text-[11px]">
+        <div className="relative z-10 h-full flex flex-col justify-between p-8 sm:p-14 text-slate-900 text-xs">
+          <div className="inline-flex items-center gap-2.5 self-start px-3.5 py-1.5 rounded-md bg-slate-900/90 text-slate-100 border border-slate-500/70 shadow-md font-mono font-semibold tracking-widest uppercase text-[11px]">
             <span
               className={`inline-block w-2 h-2 rounded-full ${
                 isOpening ? 'bg-emerald-400' : 'bg-sky-400 animate-pulse'
@@ -339,16 +339,16 @@ export function SecurityGate({
             <span>VAULT SECTOR // L-01</span>
           </div>
 
-          <div className="hidden md:flex flex-col gap-1 items-start px-3.5 py-2.5 rounded-lg bg-white/55 border border-slate-400/60 backdrop-blur-sm shadow-sm">
-            <span className="text-[10px] font-bold tracking-[0.2em] text-slate-800 uppercase">
+          <div className="hidden md:flex flex-col gap-1 items-start px-4 py-3 rounded-lg bg-white/85 border border-slate-400/80 backdrop-blur-sm shadow-md">
+            <span className="text-[11px] font-bold tracking-[0.16em] text-slate-900 uppercase">
               Titanium Perimeter Bulkhead
             </span>
-            <span className="text-[11px] text-slate-700">
+            <span className="font-mono text-[11px] font-medium text-slate-700">
               PROMPT INJECTION &bull; JAILBREAK &bull; PII GUARD
             </span>
           </div>
 
-          <div className="text-[11px] font-bold tracking-[0.22em] text-slate-800/80 uppercase">
+          <div className="inline-flex self-start px-3 py-1 rounded bg-white/70 border border-white/70 shadow-sm font-mono text-[11px] font-bold tracking-[0.2em] text-slate-900 uppercase">
             PROMPTSHIELD &bull; GRADE-A VAULT
           </div>
         </div>
@@ -368,8 +368,8 @@ export function SecurityGate({
       >
         <VaultDoorSurface side="right" isOpening={isOpening} />
 
-        <div className="relative z-10 h-full flex flex-col justify-between p-8 sm:p-14 text-slate-800 font-mono text-xs items-end text-right">
-          <div className="flex items-center gap-2 pointer-events-auto">
+        <div className="relative z-10 h-full flex flex-col justify-between p-8 sm:p-14 text-slate-900 text-xs items-end text-right">
+          <div className="flex items-center gap-2 pointer-events-auto font-mono">
             <button
               type="button"
               onClick={(e) => {
@@ -377,7 +377,7 @@ export function SecurityGate({
                 setMuted((m) => !m);
               }}
               aria-label={muted ? 'Unmute vault audio' : 'Mute vault audio'}
-              className="p-2 rounded bg-slate-900/85 border border-slate-600/80 text-slate-200 hover:text-white hover:border-slate-300 shadow-sm transition-colors cursor-pointer"
+              className="p-2 rounded-md bg-slate-900/90 border border-slate-500/70 text-slate-100 hover:text-white hover:border-slate-300 shadow-md transition-colors cursor-pointer"
             >
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
@@ -387,22 +387,22 @@ export function SecurityGate({
                 e.stopPropagation();
                 triggerOpen();
               }}
-              className="px-3.5 py-1.5 rounded bg-slate-900/85 border border-slate-600/80 text-slate-100 hover:bg-slate-800 shadow-sm transition-all text-[11px] tracking-widest uppercase cursor-pointer"
+              className="px-3.5 py-1.5 rounded-md bg-slate-900/90 border border-slate-500/70 text-slate-100 hover:bg-slate-800 shadow-md transition-all text-[11px] font-semibold tracking-widest uppercase cursor-pointer"
             >
               Skip Gate &rarr;
             </button>
           </div>
 
-          <div className="hidden md:flex flex-col gap-1 items-end px-3.5 py-2.5 rounded-lg bg-white/55 border border-slate-400/60 backdrop-blur-sm shadow-sm">
-            <span className="text-[10px] font-bold tracking-[0.2em] text-slate-800 uppercase">
+          <div className="hidden md:flex flex-col gap-1 items-end px-4 py-3 rounded-lg bg-white/85 border border-slate-400/80 backdrop-blur-sm shadow-md">
+            <span className="text-[11px] font-bold tracking-[0.16em] text-slate-900 uppercase">
               Zero-Trust Gateway
             </span>
-            <span className="text-[11px] text-slate-700">
+            <span className="font-mono text-[11px] font-medium text-slate-700">
               REAL-TIME PAYLOAD VERIFICATION
             </span>
           </div>
 
-          <div className="text-[11px] font-bold tracking-[0.22em] text-slate-800/80 uppercase">
+          <div className="inline-flex self-end px-3 py-1 rounded bg-white/70 border border-white/70 shadow-sm font-mono text-[11px] font-bold tracking-[0.2em] text-slate-900 uppercase">
             VAULT SECTOR // R-02
           </div>
         </div>
@@ -434,10 +434,10 @@ export function SecurityGate({
             <span>PROMPTSHIELD TITANIUM VAULT</span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-bold tracking-wide text-slate-100 uppercase">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white uppercase">
             Securing Your Requests
           </h1>
-          <p className="mt-1.5 text-xs sm:text-sm text-slate-300 font-mono">
+          <p className="mt-1.5 text-xs sm:text-sm text-slate-200 font-medium">
             {isOpening
               ? 'Disengaging locking bolts — opening vault...'
               : 'Click vault wheel or press Enter to unlatch'}
