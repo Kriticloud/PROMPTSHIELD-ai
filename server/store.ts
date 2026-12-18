@@ -10,6 +10,14 @@ import {
   type SecurityAnalysisResult,
   type SecurityPolicySettings,
 } from '../src/shared/security.ts';
+import {
+  loadSignalCacheEntries,
+  scoreCachedSignals as scoreSignalEntries,
+  seedSignalCache,
+  type SignalCacheRow,
+  type SignalCategory,
+  type SignalMatchResult,
+} from './signalCache.ts';
 
 export interface StoredAdminAuth {
   salt: string;
@@ -44,6 +52,7 @@ const DEFAULT_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 export class PromptShieldStore {
   private readonly dbFile: string;
   private readonly db: DatabaseSync;
+  private signalCacheRows: SignalCacheRow[] = [];
 
   constructor(dbFilePath?: string) {
     const resolved = dbFilePath
@@ -119,7 +128,20 @@ export class PromptShieldStore {
       );
 
       CREATE INDEX IF NOT EXISTS idx_prompt_cache_expires ON prompt_cache(expires_at);
+
+      CREATE TABLE IF NOT EXISTS prompt_shield_signal_cache (
+        token TEXT PRIMARY KEY,
+        category TEXT NOT NULL,
+        weight REAL NOT NULL,
+        requires_context INTEGER NOT NULL DEFAULT 1,
+        updated_at INTEGER NOT NULL
+      );
+
+      CREATE INDEX IF NOT EXISTS idx_signal_cache_category ON prompt_shield_signal_cache(category);
     `);
+
+    seedSignalCache(this.db);
+    this.signalCacheRows = loadSignalCacheEntries(this.db);
 
     const existingSettings = this.db
       .prepare('SELECT value_json FROM kv_state WHERE key = ?')
@@ -340,6 +362,21 @@ export class PromptShieldStore {
 
   public clearAnalysisCache(): void {
     this.db.prepare('DELETE FROM prompt_cache').run();
+  }
+
+  public getSignalCacheCount(): number {
+    const row = this.db
+      .prepare('SELECT COUNT(*) AS cnt FROM prompt_shield_signal_cache')
+      .get() as { cnt: number };
+    return row.cnt;
+  }
+
+  public getSignalCacheEntries(category?: SignalCategory): SignalCacheRow[] {
+    return loadSignalCacheEntries(this.db, category);
+  }
+
+  public scoreCachedSignals(normalizedText: string): SignalMatchResult {
+    return scoreSignalEntries(normalizedText, this.signalCacheRows);
   }
 }
 
