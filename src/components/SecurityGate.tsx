@@ -4,389 +4,248 @@ import { LockOpen, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
 import { playVaultDoorOpenSound, type VaultSoundController } from '../utils/vaultAudio';
 
 interface SecurityGateProps {
-  /** Delay (ms) before the doors automatically unlock and slide to the edges. */
+  /** Delay (ms) for lock engagement telemetry bar. */
   holdDurationMs?: number;
-  /** Duration (ms) for the smooth edge-slide + fade reveal. */
+  /** Duration (ms) for the heavy vault door slide + reveal. */
   openDurationMs?: number;
   onComplete: () => void;
 }
 
-const CIRCUIT_PATHS = [
-  'M 0 230 L 310 230 L 390 310 L 800 310',
-  'M 0 330 L 220 330 L 290 400 L 800 400',
-  'M 0 570 L 220 570 L 290 500 L 800 500',
-  'M 0 670 L 310 670 L 390 590 L 800 590',
-];
+const BOLT_POSITIONS = ['18%', '36%', '64%', '82%'];
+const HINGE_POSITIONS = ['14%', '50%', '86%'];
+const SPOKE_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
 
-function DoorGraphics({ side, isOpening }: { side: 'left' | 'right'; isOpening: boolean }) {
+function MachinedRivet({ className = '' }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-block w-3 h-3 rounded-full shadow-[0_1px_2px_rgba(15,23,42,0.75),inset_0_1px_1px_rgba(255,255,255,0.8)] border border-slate-600/70 ${className}`}
+      style={{
+        background:
+          'radial-gradient(circle at 32% 30%, #f8fafc 0%, #cbd5e1 38%, #64748b 78%, #334155 100%)',
+      }}
+    />
+  );
+}
+
+function VaultDoorSurface({ side, isOpening }: { side: 'left' | 'right'; isOpening: boolean }) {
   const isLeft = side === 'left';
 
   return (
     <>
-      {/* Deep cybersecurity gradient matching #050914 / #00E5FF / #2563EB */}
+      {/* Brushed titanium / stainless silver base gradient */}
       <div
         className="absolute inset-0"
         style={{
           background: isLeft
-            ? 'radial-gradient(circle at 100% 50%, rgba(37, 99, 235, 0.28) 0%, rgba(11, 18, 32, 0.97) 52%, #050914 100%)'
-            : 'radial-gradient(circle at 0% 50%, rgba(37, 99, 235, 0.28) 0%, rgba(11, 18, 32, 0.97) 52%, #050914 100%)',
+            ? 'linear-gradient(125deg, #64748b 0%, #94a3b8 16%, #cbd5e1 34%, #e2e8f0 48%, #94a3b8 68%, #64748b 88%, #475569 100%)'
+            : 'linear-gradient(235deg, #64748b 0%, #94a3b8 16%, #cbd5e1 34%, #e2e8f0 48%, #94a3b8 68%, #64748b 88%, #475569 100%)',
         }}
       />
+
+      {/* Fine horizontal brushed-metal micro-grain */}
       <div
-        className="absolute inset-0 opacity-20"
+        className="absolute inset-0 opacity-45 pointer-events-none"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(0, 229, 255, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 229, 255, 0.16) 1px, transparent 1px)',
-          backgroundSize: '40px 40px',
+            'repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, rgba(15,23,42,0.05) 1px, rgba(15,23,42,0.05) 2px)',
         }}
       />
 
-      {/* Sweeping vertical laser perimeter scanline */}
-      <motion.div
-        initial={{ top: '-8%' }}
-        animate={{ top: '108%' }}
-        transition={{
-          duration: 2.3,
-          repeat: Infinity,
-          ease: 'linear',
-          delay: isLeft ? 0 : 0.35,
-        }}
-        className="pointer-events-none absolute inset-x-0 h-20 z-[1]"
-        style={{
-          background: isOpening
-            ? 'linear-gradient(to bottom, transparent, rgba(0, 255, 156, 0.22), rgba(0, 255, 156, 0.04))'
-            : 'linear-gradient(to bottom, transparent, rgba(0, 229, 255, 0.22), rgba(0, 229, 255, 0.04))',
-          borderBottom: isOpening
-            ? '1px solid rgba(0, 255, 156, 0.6)'
-            : '1px solid rgba(0, 229, 255, 0.6)',
-        }}
-      />
-
-      {/* Armor panel seams & animated circuit traces */}
-      <svg
-        className="absolute inset-0 w-full h-full pointer-events-none z-[2]"
-        viewBox="0 0 800 900"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient
-            id={`trace-${side}`}
-            x1={isLeft ? '0%' : '100%'}
-            y1="0%"
-            x2={isLeft ? '100%' : '0%'}
-            y2="0%"
-          >
-            <stop offset="0%" stopColor="#2563EB" stopOpacity="0.14" />
-            <stop offset="65%" stopColor="#00E5FF" stopOpacity="0.55" />
-            <stop
-              offset="100%"
-              stopColor={isOpening ? '#00FF9C' : '#00E5FF'}
-              stopOpacity="0.95"
-            />
-          </linearGradient>
-        </defs>
-
-        <g transform={isLeft ? undefined : 'translate(800, 0) scale(-1, 1)'}>
-          <path
-            d="M 40 40 L 720 40 L 770 110 L 770 790 L 720 860 L 40 860 Z"
-            fill="none"
-            stroke="rgba(148, 163, 184, 0.16)"
-            strokeWidth="2"
-          />
-          <path
-            d="M 80 120 L 660 120 L 720 185 L 720 715 L 660 780 L 80 780"
-            fill="none"
-            stroke="rgba(0, 229, 255, 0.2)"
-            strokeWidth="1.5"
-            strokeDasharray="10 6"
-          />
-
-          {CIRCUIT_PATHS.map((d, idx) => (
-            <React.Fragment key={d}>
-              <path
-                d={d}
-                fill="none"
-                stroke={`url(#trace-${side})`}
-                strokeWidth={idx === 0 || idx === 3 ? '2.5' : '2'}
-              />
-              <motion.path
-                d={d}
-                fill="none"
-                stroke={isOpening ? '#00FF9C' : '#00E5FF'}
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                strokeDasharray="36 220"
-                initial={{ strokeDashoffset: 256 }}
-                animate={{ strokeDashoffset: 0 }}
-                transition={{
-                  duration: 1.35 + idx * 0.2,
-                  repeat: Infinity,
-                  ease: 'linear',
-                  delay: idx * 0.16,
-                }}
-              />
-            </React.Fragment>
-          ))}
-
-          {[
-            { cx: 310, cy: 230, r: 5 },
-            { cx: 220, cy: 330, r: 4 },
-            { cx: 220, cy: 570, r: 4 },
-            { cx: 310, cy: 670, r: 5 },
-          ].map((node, i) => (
-            <motion.circle
-              key={`${node.cx}-${node.cy}`}
-              cx={node.cx}
-              cy={node.cy}
-              r={node.r}
-              fill={isOpening ? '#00FF9C' : '#00E5FF'}
-              animate={{ opacity: [0.4, 1, 0.4], scale: [0.9, 1.35, 0.9] }}
-              transition={{
-                duration: 1.4,
-                repeat: Infinity,
-                ease: 'easeInOut',
-                delay: i * 0.25,
-              }}
-            />
-          ))}
-        </g>
-      </svg>
-
-      {/* Split Giant Vault Crest anchored to the center seam */}
+      {/* Diagonal specular sheen */}
       <div
-        className={`pointer-events-none absolute top-1/2 -translate-y-1/2 w-[540px] h-[540px] z-[3] ${
-          isLeft ? 'right-0 translate-x-1/2' : 'left-0 -translate-x-1/2'
-        }`}
+        className="absolute inset-0 pointer-events-none opacity-40"
+        style={{
+          background: isLeft
+            ? 'linear-gradient(155deg, rgba(255,255,255,0.45) 0%, transparent 42%, rgba(15,23,42,0.22) 100%)'
+            : 'linear-gradient(205deg, rgba(255,255,255,0.45) 0%, transparent 42%, rgba(15,23,42,0.22) 100%)',
+        }}
+      />
+
+      {/* Heavy Recessed Steel Armor Plates */}
+      <div
+        className={`absolute inset-y-8 ${
+          isLeft ? 'left-6 right-10' : 'left-10 right-6'
+        } rounded-xl border border-white/55 shadow-[inset_0_2px_8px_rgba(15,23,42,0.35),0_2px_6px_rgba(255,255,255,0.35)] pointer-events-none`}
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(226,232,240,0.32) 0%, rgba(148,163,184,0.18) 50%, rgba(71,85,105,0.28) 100%)',
+        }}
       >
-        <motion.svg
-          viewBox="0 0 400 400"
-          className="w-full h-full"
-          animate={{ rotate: isLeft ? 360 : -360 }}
-          transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-          aria-hidden="true"
-        >
-          <circle
-            cx="200"
-            cy="200"
-            r="186"
-            fill="none"
-            stroke="rgba(0, 229, 255, 0.32)"
-            strokeWidth="2"
-            strokeDasharray="16 10 4 10"
-          />
-          <circle
-            cx="200"
-            cy="200"
-            r="164"
-            fill="none"
-            stroke="rgba(37, 99, 235, 0.55)"
-            strokeWidth="5"
-            strokeDasharray="48 24"
-          />
-        </motion.svg>
+        {/* Inner beveled armor bulkhead */}
+        <div className="absolute inset-4 rounded-lg border border-slate-500/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.5),inset_0_-2px_6px_rgba(15,23,42,0.25)]" />
 
-        <motion.svg
-          viewBox="0 0 400 400"
-          className="absolute inset-0 w-full h-full"
-          animate={{ rotate: isLeft ? -360 : 360 }}
-          transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
-          aria-hidden="true"
-        >
-          <circle
-            cx="200"
-            cy="200"
-            r="138"
-            fill="none"
-            stroke={isOpening ? 'rgba(0, 255, 156, 0.5)' : 'rgba(0, 229, 255, 0.38)'}
-            strokeWidth="2"
-            strokeDasharray="10 14"
-          />
-          <circle
-            cx="200"
-            cy="200"
-            r="116"
-            fill="none"
-            stroke="rgba(37, 99, 235, 0.35)"
-            strokeWidth="1.5"
-            strokeDasharray="28 18"
-          />
-        </motion.svg>
-
-        <svg viewBox="0 0 400 400" className="absolute inset-0 w-full h-full" aria-hidden="true">
-          <polygon
-            points="200,32 346,116 346,284 200,368 54,284 54,116"
-            fill="rgba(5, 9, 20, 0.45)"
-            stroke={isOpening ? 'rgba(0, 255, 156, 0.72)' : 'rgba(0, 229, 255, 0.55)'}
-            strokeWidth="2.5"
-          />
-        </svg>
+        {/* Corner & Mid-edge Machined Rivets */}
+        <MachinedRivet className="absolute top-3 left-3" />
+        <MachinedRivet className="absolute top-3 right-3" />
+        <MachinedRivet className="absolute bottom-3 left-3" />
+        <MachinedRivet className="absolute bottom-3 right-3" />
+        <MachinedRivet className="hidden sm:inline-block absolute top-1/2 -translate-y-1/2 left-3" />
+        <MachinedRivet className="hidden sm:inline-block absolute top-1/2 -translate-y-1/2 right-3" />
       </div>
 
-      {/* Laser seam strip along the meeting edge */}
+      {/* Industrial Barrel Hinges on outer edge */}
+      {HINGE_POSITIONS.map((topPos) => (
+        <div
+          key={topPos}
+          style={{
+            top: topPos,
+            background:
+              'linear-gradient(90deg, #334155 0%, #cbd5e1 35%, #f8fafc 52%, #64748b 80%, #1e293b 100%)',
+          }}
+          className={`hidden sm:block absolute -translate-y-1/2 w-5 h-20 rounded-sm border border-slate-700/80 shadow-[2px_4px_10px_rgba(15,23,42,0.55)] z-[4] ${
+            isLeft ? 'left-0 rounded-l-none' : 'right-0 rounded-r-none'
+          }`}
+        />
+      ))}
+
+      {/* Retractable Chrome Locking Bolts along the Center Seam */}
+      {BOLT_POSITIONS.map((topPos) => (
+        <div
+          key={topPos}
+          style={{ top: topPos }}
+          className={`absolute -translate-y-1/2 flex items-center z-[5] ${
+            isLeft ? 'right-0 flex-row-reverse' : 'left-0 flex-row'
+          }`}
+        >
+          {/* Steel Bolt Housing Collar */}
+          <div
+            className="w-4 h-11 bg-slate-700 border border-slate-900/80 shadow-inner"
+            style={{
+              background:
+                'linear-gradient(180deg, #1e293b 0%, #64748b 45%, #334155 100%)',
+            }}
+          />
+          {/* Cylindrical Chrome Deadbolt */}
+          <motion.div
+            initial={{ x: 0 }}
+            animate={{
+              x: isOpening ? (isLeft ? -36 : 36) : 0,
+            }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className={`w-9 h-7 border border-slate-700/80 shadow-[0_3px_6px_rgba(15,23,42,0.55)] ${
+              isLeft ? '-mr-2 rounded-r-sm' : '-ml-2 rounded-l-sm'
+            }`}
+            style={{
+              background:
+                'linear-gradient(180deg, #64748b 0%, #f8fafc 28%, #e2e8f0 50%, #94a3b8 78%, #334155 100%)',
+            }}
+          />
+        </div>
+      ))}
+
+      {/* Machined Tongue-and-Groove Center Seam Edge */}
       <div
-        className={`absolute inset-y-0 w-2.5 z-[5] transition-colors duration-300 ${
-          isLeft ? 'right-0' : 'left-0'
+        className={`absolute inset-y-0 w-3.5 z-[6] ${isLeft ? 'right-0' : 'left-0'}`}
+        style={{
+          background: isLeft
+            ? 'linear-gradient(90deg, rgba(71,85,105,0.2) 0%, #94a3b8 45%, #475569 85%, #0f172a 100%)'
+            : 'linear-gradient(270deg, rgba(71,85,105,0.2) 0%, #94a3b8 45%, #475569 85%, #0f172a 100%)',
+        }}
+      />
+
+      {/* Recessed Status Light Strip next to seam */}
+      <div
+        className={`absolute inset-y-12 w-1 rounded-full z-[6] transition-all duration-300 ${
+          isLeft ? 'right-4' : 'left-4'
         } ${
           isOpening
-            ? 'bg-[#00FF9C]/85 shadow-[0_0_24px_rgba(0,255,156,0.9)]'
-            : 'bg-[#00E5FF]/75 shadow-[0_0_24px_rgba(0,229,255,0.85)]'
+            ? 'bg-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.9)]'
+            : 'bg-sky-500/80 shadow-[0_0_10px_rgba(14,165,233,0.65)]'
         }`}
-      />
-      <div
-        className={`absolute inset-y-0 w-3 opacity-35 z-[5] ${isLeft ? 'right-2.5' : 'left-2.5'}`}
-        style={{
-          backgroundImage:
-            'repeating-linear-gradient(45deg, rgba(0,229,255,0.5) 0px, rgba(0,229,255,0.5) 6px, transparent 6px, transparent 14px)',
-        }}
       />
     </>
   );
 }
 
-function TelemetryBars({ active }: { active: boolean }) {
+function VaultHandwheelLock({ isOpening }: { isOpening: boolean }) {
   return (
-    <div className="flex items-end gap-1 h-4" aria-hidden="true">
-      {[0.4, 0.9, 0.6, 1, 0.5].map((h, i) => (
-        <motion.span
-          key={i}
-          className={`w-1 rounded-full ${active ? 'bg-[#00FF9C]' : 'bg-[#00E5FF]'}`}
-          animate={{ height: [`${h * 40}%`, `${h * 100}%`, `${h * 35}%`] }}
-          transition={{
-            duration: 0.9 + i * 0.15,
-            repeat: Infinity,
-            ease: 'easeInOut',
+    <div className="relative mx-auto w-32 h-32 flex items-center justify-center">
+      {/* Outer Recessed Steel Housing Ring */}
+      <div
+        className="absolute inset-0 rounded-full border-2 border-slate-600 shadow-[0_12px_28px_rgba(15,23,42,0.65),inset_0_2px_6px_rgba(15,23,42,0.75)]"
+        style={{
+          background:
+            'radial-gradient(circle at 35% 30%, #475569 0%, #1e293b 65%, #0f172a 100%)',
+        }}
+      />
+
+      {/* Status Indicator Ring */}
+      <div
+        className={`absolute inset-2 rounded-full border-2 transition-colors duration-300 ${
+          isOpening
+            ? 'border-emerald-400 shadow-[0_0_16px_rgba(52,211,153,0.75)]'
+            : 'border-sky-400/75 shadow-[0_0_12px_rgba(56,189,248,0.45)]'
+        }`}
+      />
+
+      {/* Rotating 8-Spoke Brushed-Chrome Vault Wheel */}
+      <motion.div
+        className="relative w-24 h-24 rounded-full flex items-center justify-center"
+        initial={{ rotate: 0 }}
+        animate={{ rotate: isOpening ? 225 : 0 }}
+        transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {/* Outer Chrome Rim */}
+        <div
+          className="absolute inset-0 rounded-full border border-slate-500 shadow-[0_4px_12px_rgba(0,0,0,0.6),inset_0_2px_3px_rgba(255,255,255,0.85)]"
+          style={{
+            background:
+              'conic-gradient(from 45deg, #94a3b8, #f8fafc, #64748b, #e2e8f0, #475569, #cbd5e1, #94a3b8)',
           }}
         />
-      ))}
-    </div>
-  );
-}
+        {/* Cutout Dark Interior */}
+        <div className="absolute inset-3 rounded-full bg-slate-900 shadow-[inset_0_3px_8px_rgba(0,0,0,0.85)]" />
 
-function HexagonalCenterLock({
-  holdDurationMs,
-  isOpening,
-}: {
-  holdDurationMs: number;
-  isOpening: boolean;
-}) {
-  return (
-    <div className="relative mx-auto w-28 h-28 flex items-center justify-center">
-      <svg
-        viewBox="0 0 120 120"
-        className="absolute inset-0 w-full h-full drop-shadow-[0_0_18px_rgba(0,229,255,0.4)]"
-      >
-        <polygon
-          points="60,4 109,32 109,88 60,116 11,88 11,32"
-          fill="#050914"
-          stroke={isOpening ? '#00FF9C' : '#00E5FF'}
-          strokeWidth="2.5"
-        />
-        <polygon
-          points="60,12 102,36 102,84 60,108 18,84 18,36"
-          fill="none"
-          stroke="rgba(148, 163, 184, 0.28)"
-          strokeWidth="1"
-          strokeDasharray="4 4"
-        />
-      </svg>
+        {/* 8 Cylindrical Steel Spokes */}
+        {SPOKE_ANGLES.map((deg) => (
+          <div
+            key={deg}
+            style={{
+              transform: `rotate(${deg}deg)`,
+              background:
+                'linear-gradient(90deg, #475569 0%, #f1f5f9 50%, #334155 100%)',
+            }}
+            className="absolute w-2 h-20 rounded-full shadow-sm"
+          />
+        ))}
 
-      <motion.svg
-        viewBox="0 0 120 120"
-        className="w-20 h-20"
-        initial={{ rotate: 0, scale: 0.96 }}
-        animate={{ rotate: isOpening ? 240 : 180, scale: isOpening ? 1.08 : 1 }}
-        transition={{
-          rotate: { duration: holdDurationMs / 1000, ease: [0.45, 0.05, 0.55, 0.95] },
-          scale: { duration: 0.45, ease: 'easeOut' },
-        }}
-      >
-        <defs>
-          <linearGradient id="hex-core-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor={isOpening ? '#00FF9C' : '#2563EB'} />
-            <stop offset="100%" stopColor={isOpening ? '#00E5FF' : '#00E5FF'} />
-          </linearGradient>
-        </defs>
-
-        <polygon
-          points="60,14 99,37 99,83 60,106 21,83 21,37"
-          fill="rgba(11, 18, 32, 0.92)"
-          stroke="url(#hex-core-grad)"
-          strokeWidth="3"
-        />
-
-        <line x1="60" y1="14" x2="60" y2="38" stroke={isOpening ? '#00FF9C' : '#00E5FF'} strokeWidth="3" strokeLinecap="round" />
-        <line x1="99" y1="83" x2="78" y2="71" stroke={isOpening ? '#00FF9C' : '#00E5FF'} strokeWidth="3" strokeLinecap="round" />
-        <line x1="21" y1="83" x2="42" y2="71" stroke={isOpening ? '#00FF9C' : '#00E5FF'} strokeWidth="3" strokeLinecap="round" />
-
-        <polygon
-          points="60,40 77,50 77,70 60,80 43,70 43,50"
-          fill={isOpening ? 'rgba(0, 255, 156, 0.22)' : 'rgba(0, 229, 255, 0.16)'}
-          stroke={isOpening ? '#00FF9C' : '#00E5FF'}
-          strokeWidth="2"
-        />
-
-        <circle cx="60" cy="60" r="5.5" fill={isOpening ? '#00FF9C' : '#00E5FF'} />
-      </motion.svg>
+        {/* Central Brushed-Silver Cap Hub */}
+        <div
+          className="relative z-10 w-10 h-10 rounded-full border border-slate-400 shadow-[0_2px_8px_rgba(0,0,0,0.65),inset_0_1px_2px_rgba(255,255,255,0.9)] flex items-center justify-center"
+          style={{
+            background:
+              'radial-gradient(circle at 35% 30%, #f8fafc 0%, #cbd5e1 45%, #64748b 100%)',
+          }}
+        >
+          <span
+            className={`w-2.5 h-2.5 rounded-full transition-colors duration-300 ${
+              isOpening
+                ? 'bg-emerald-500 shadow-[0_0_8px_#10b981]'
+                : 'bg-sky-500 shadow-[0_0_8px_#0ea5e9]'
+            }`}
+          />
+        </div>
+      </motion.div>
     </div>
   );
 }
 
 /**
- * Full-screen two-door launch gate:
- * Doors smoothly slide toward the left/right edges with Web Audio SFX
- * and fade out cleanly to reveal the main Overview page.
+ * Full-screen realistic brushed-silver bank vault security gate:
+ * Spinning chrome handwheel + retracting steel deadbolts + heavy sliding armor doors
+ * with Web Audio SFX.
  */
 export function SecurityGate({
   holdDurationMs = 2400,
-  openDurationMs = 1550,
+  openDurationMs = 3200,
   onComplete,
 }: SecurityGateProps) {
   const [isOpening, setIsOpening] = useState(false);
   const [muted, setMuted] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const audioUnlockedRef = useRef(false);
   const soundRef = useRef<VaultSoundController | null>(null);
   const completedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
-
-  useEffect(() => {
-    const audio = new Audio('/audio/vault-door-open.wav');
-    audio.preload = 'auto';
-    audio.volume = 0.85;
-    audioRef.current = audio;
-
-    // Silently unlock audio element on any early user interaction without playing on click
-    const unlockAudio = () => {
-      if (audioUnlockedRef.current || !audioRef.current) return;
-      audioUnlockedRef.current = true;
-      const el = audioRef.current;
-      const prevMuted = el.muted;
-      el.muted = true;
-      void el
-        .play()
-        .then(() => {
-          el.pause();
-          el.currentTime = 0;
-          el.muted = prevMuted;
-        })
-        .catch(() => {
-          el.muted = prevMuted;
-          audioUnlockedRef.current = false;
-        });
-    };
-
-    window.addEventListener('pointerdown', unlockAudio, { passive: true });
-    window.addEventListener('keydown', unlockAudio, { passive: true });
-
-    return () => {
-      window.removeEventListener('pointerdown', unlockAudio);
-      window.removeEventListener('keydown', unlockAudio);
-      audio.pause();
-      audio.currentTime = 0;
-      audioRef.current = null;
-    };
-  }, []);
 
   useEffect(() => {
     onCompleteRef.current = onComplete;
@@ -402,19 +261,9 @@ export function SecurityGate({
     setIsOpening((prev) => (prev ? prev : true));
   }, []);
 
-  // Play door audio right when the door opening animation begins
   useEffect(() => {
     if (!isOpening || muted) return;
-    const audio = audioRef.current;
-    if (audio) {
-      audio.muted = false;
-      audio.currentTime = 0;
-      void audio.play().catch(() => {
-        soundRef.current = playVaultDoorOpenSound(muted);
-      });
-    } else {
-      soundRef.current = playVaultDoorOpenSound(muted);
-    }
+    soundRef.current = playVaultDoorOpenSound(muted);
   }, [isOpening, muted]);
 
   useEffect(() => {
@@ -433,7 +282,7 @@ export function SecurityGate({
     if (!isOpening) return;
     const doneTimer = window.setTimeout(() => {
       finish();
-    }, openDurationMs + 150);
+    }, openDurationMs + 450);
     return () => window.clearTimeout(doneTimer);
   }, [isOpening, openDurationMs, finish]);
 
@@ -449,7 +298,8 @@ export function SecurityGate({
       animate={{ opacity: isOpening ? [1, 1, 0] : 1 }}
       transition={{
         duration: openDurationMs / 1000,
-        times: [0, 0.72, 1],
+        delay: isOpening ? 0.35 : 0,
+        times: [0, 0.78, 1],
         ease: 'easeOut',
       }}
       onClick={() => {
@@ -458,56 +308,67 @@ export function SecurityGate({
       className={`fixed inset-0 z-[9999] flex overflow-hidden select-none ${
         isOpening ? 'pointer-events-none' : 'pointer-events-auto cursor-pointer'
       }`}
-      aria-label="PROMPTSHIELD Security Gate"
+      aria-label="PROMPTSHIELD Silver Vault Security Gate"
       role="dialog"
       aria-modal="true"
     >
-      {/* Left Door Sliding Smoothly to Left Edge */}
+      {/* Left Brushed-Silver Vault Door */}
       <motion.div
         initial={{ x: '0%' }}
         animate={{ x: isOpening ? '-100%' : '0%' }}
-        transition={{ duration: openDurationMs / 1000, ease: [0.42, 0, 0.18, 1] }}
+        transition={{
+          duration: openDurationMs / 1000,
+          delay: isOpening ? 0.35 : 0,
+          ease: [0.38, 0, 0.16, 1],
+        }}
         onAnimationComplete={() => {
           if (isOpening) finish();
         }}
         style={{ willChange: 'transform' }}
-        className="relative h-full w-1/2 bg-[#050914] shadow-[16px_0_48px_rgba(0,0,0,0.75)] overflow-hidden"
+        className="relative h-full w-1/2 shadow-[16px_0_48px_rgba(0,0,0,0.65)] overflow-hidden"
       >
-        <DoorGraphics side="left" isOpening={isOpening} />
+        <VaultDoorSurface side="left" isOpening={isOpening} />
 
-        <div className="relative z-10 h-full flex flex-col justify-between p-6 sm:p-10 text-slate-300 font-mono text-xs">
-          <div className="flex items-center gap-3 text-[#00E5FF] tracking-widest uppercase">
-            <span className="inline-block w-2 h-2 rounded-full bg-[#00FF9C] animate-pulse shadow-[0_0_8px_#00FF9C]" />
-            <span>SEC-GATE // SECTOR L-01</span>
-            <TelemetryBars active={isOpening} />
+        <div className="relative z-10 h-full flex flex-col justify-between p-8 sm:p-14 text-slate-800 font-mono text-xs">
+          <div className="inline-flex items-center gap-2.5 self-start px-3 py-1.5 rounded bg-slate-900/85 text-slate-100 border border-slate-600/80 shadow-sm tracking-widest uppercase text-[11px]">
+            <span
+              className={`inline-block w-2 h-2 rounded-full ${
+                isOpening ? 'bg-emerald-400' : 'bg-sky-400 animate-pulse'
+              }`}
+            />
+            <span>VAULT SECTOR // L-01</span>
           </div>
 
-          <div className="hidden md:flex flex-col gap-1.5 items-start opacity-80">
-            <span className="px-2 py-0.5 rounded bg-[#0B1220]/90 border border-[#00E5FF]/30 text-[10px] tracking-[0.2em] text-[#00E5FF] uppercase">
-              Perimeter Inspection Active
+          <div className="hidden md:flex flex-col gap-1 items-start px-3.5 py-2.5 rounded-lg bg-white/55 border border-slate-400/60 backdrop-blur-sm shadow-sm">
+            <span className="text-[10px] font-bold tracking-[0.2em] text-slate-800 uppercase">
+              Titanium Perimeter Bulkhead
             </span>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-slate-700">
               PROMPT INJECTION &bull; JAILBREAK &bull; PII GUARD
             </span>
           </div>
 
-          <div className="text-[11px] tracking-[0.22em] text-slate-400 uppercase">
-            PROMPTSHIELD DEFENSE MATRIX
+          <div className="text-[11px] font-bold tracking-[0.22em] text-slate-800/80 uppercase">
+            PROMPTSHIELD &bull; GRADE-A VAULT
           </div>
         </div>
       </motion.div>
 
-      {/* Right Door Sliding Smoothly to Right Edge */}
+      {/* Right Brushed-Silver Vault Door */}
       <motion.div
         initial={{ x: '0%' }}
         animate={{ x: isOpening ? '100%' : '0%' }}
-        transition={{ duration: openDurationMs / 1000, ease: [0.42, 0, 0.18, 1] }}
+        transition={{
+          duration: openDurationMs / 1000,
+          delay: isOpening ? 0.35 : 0,
+          ease: [0.38, 0, 0.16, 1],
+        }}
         style={{ willChange: 'transform' }}
-        className="relative h-full w-1/2 bg-[#050914] shadow-[-16px_0_48px_rgba(0,0,0,0.75)] overflow-hidden"
+        className="relative h-full w-1/2 shadow-[-16px_0_48px_rgba(0,0,0,0.65)] overflow-hidden"
       >
-        <DoorGraphics side="right" isOpening={isOpening} />
+        <VaultDoorSurface side="right" isOpening={isOpening} />
 
-        <div className="relative z-10 h-full flex flex-col justify-between p-6 sm:p-10 text-slate-300 font-mono text-xs items-end text-right">
+        <div className="relative z-10 h-full flex flex-col justify-between p-8 sm:p-14 text-slate-800 font-mono text-xs items-end text-right">
           <div className="flex items-center gap-2 pointer-events-auto">
             <button
               type="button"
@@ -516,83 +377,98 @@ export function SecurityGate({
                 setMuted((m) => !m);
               }}
               aria-label={muted ? 'Unmute vault audio' : 'Mute vault audio'}
-              className="p-2 rounded border border-[#1d2c46] bg-[#0B1220]/90 text-slate-300 hover:text-white hover:border-[#00E5FF] transition-colors cursor-pointer"
+              className="p-2 rounded bg-slate-900/85 border border-slate-600/80 text-slate-200 hover:text-white hover:border-slate-300 shadow-sm transition-colors cursor-pointer"
             >
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
             <button
               type="button"
-              onClick={() => triggerOpen()}
-              className="px-3.5 py-1.5 rounded border border-[#00E5FF]/40 bg-[#0B1220]/90 text-slate-200 hover:text-white hover:border-[#00E5FF] hover:shadow-[0_0_16px_rgba(0,229,255,0.35)] transition-all text-[11px] tracking-widest uppercase cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                triggerOpen();
+              }}
+              className="px-3.5 py-1.5 rounded bg-slate-900/85 border border-slate-600/80 text-slate-100 hover:bg-slate-800 shadow-sm transition-all text-[11px] tracking-widest uppercase cursor-pointer"
             >
               Skip Gate &rarr;
             </button>
           </div>
 
-          <div className="hidden md:flex flex-col gap-1.5 items-end opacity-80">
-            <span className="px-2 py-0.5 rounded bg-[#0B1220]/90 border border-[#00E5FF]/30 text-[10px] tracking-[0.2em] text-[#00E5FF] uppercase">
+          <div className="hidden md:flex flex-col gap-1 items-end px-3.5 py-2.5 rounded-lg bg-white/55 border border-slate-400/60 backdrop-blur-sm shadow-sm">
+            <span className="text-[10px] font-bold tracking-[0.2em] text-slate-800 uppercase">
               Zero-Trust Gateway
             </span>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-slate-700">
               REAL-TIME PAYLOAD VERIFICATION
             </span>
           </div>
 
-          <div className="flex items-center gap-3 text-[11px] tracking-[0.22em] text-slate-400 uppercase">
-            <TelemetryBars active={isOpening} />
-            <span>SEC-GATE // SECTOR R-02</span>
+          <div className="text-[11px] font-bold tracking-[0.22em] text-slate-800/80 uppercase">
+            VAULT SECTOR // R-02
           </div>
         </div>
       </motion.div>
 
-      {/* Center Hexagonal Lock & Interactive Audio Unlock Console */}
+      {/* Center Brushed-Chrome Vault Wheel & Control Plaque */}
       <motion.div
         initial={{ opacity: 1, scale: 1 }}
         animate={{
           opacity: isOpening ? 0 : 1,
-          scale: isOpening ? 0.88 : 1,
+          scale: isOpening ? 0.92 : 1,
         }}
-        transition={{ duration: 0.4, ease: 'easeOut' }}
+        transition={{ duration: 0.35, delay: isOpening ? 0.32 : 0, ease: 'easeOut' }}
         className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-4"
       >
-        <div className="pointer-events-auto w-full max-w-md bg-[#0B1220]/95 border border-[#00E5FF]/45 rounded-2xl p-6 sm:p-8 shadow-[0_0_65px_rgba(37,99,235,0.45)] backdrop-blur-md text-center">
-          <div className="mb-3">
-            <HexagonalCenterLock holdDurationMs={holdDurationMs} isOpening={isOpening} />
+        <div
+          className="pointer-events-auto w-full max-w-md rounded-2xl p-6 sm:p-8 text-center border border-slate-400/70 shadow-[0_24px_64px_rgba(15,23,42,0.75),inset_0_1px_1px_rgba(255,255,255,0.28)] backdrop-blur-md"
+          style={{
+            background:
+              'linear-gradient(160deg, rgba(15,23,42,0.92) 0%, rgba(30,41,59,0.94) 55%, rgba(15,23,42,0.96) 100%)',
+          }}
+        >
+          <div className="mb-4">
+            <VaultHandwheelLock isOpening={isOpening} />
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#2563EB]/20 border border-[#00E5FF]/35 text-[#00E5FF] font-mono text-[10px] tracking-[0.22em] uppercase mb-3">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>PROMPTSHIELD GATEWAY</span>
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-slate-800/90 border border-slate-500/60 text-slate-200 font-mono text-[10px] tracking-[0.22em] uppercase mb-3">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <span>PROMPTSHIELD TITANIUM VAULT</span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-bold tracking-wide text-white uppercase">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-wide text-slate-100 uppercase">
             Securing Your Requests
           </h1>
           <p className="mt-1.5 text-xs sm:text-sm text-slate-300 font-mono">
             {isOpening
-              ? 'Perimeter verified — opening gate...'
-              : 'Initializing request defense perimeter...'}
+              ? 'Disengaging locking bolts — opening vault...'
+              : 'Click vault wheel or press Enter to unlatch'}
           </p>
 
           <button
             type="button"
-            onClick={() => triggerOpen()}
-            className="mt-4 inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-[#2563EB] hover:bg-[#1d4ed8] text-white text-xs font-mono font-semibold uppercase tracking-wider border border-[#00E5FF]/40 shadow-[0_0_20px_rgba(37,99,235,0.5)] transition-all cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation();
+              triggerOpen();
+            }}
+            className="mt-5 inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg text-slate-900 text-xs font-mono font-bold uppercase tracking-wider border border-white/70 shadow-[0_4px_18px_rgba(0,0,0,0.45),inset_0_1px_1px_rgba(255,255,255,0.9)] transition-transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+            style={{
+              background:
+                'linear-gradient(180deg, #f8fafc 0%, #cbd5e1 52%, #94a3b8 100%)',
+            }}
           >
-            <LockOpen className="w-3.5 h-3.5" />
+            <LockOpen className="w-3.5 h-3.5 text-slate-900" />
             <span>Unlock &amp; Enter</span>
           </button>
 
-          {/* Initialization progress bar */}
-          <div className="mt-4 w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden border border-slate-700/70">
+          {/* Steel-trimmed progress bar */}
+          <div className="mt-5 w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden border border-slate-600/70">
             <motion.div
               initial={{ width: '0%' }}
               animate={{ width: '100%' }}
               transition={{ duration: holdDurationMs / 1000, ease: 'linear' }}
               className={`h-full transition-colors duration-300 ${
                 isOpening
-                  ? 'bg-gradient-to-r from-[#00FF9C] to-[#00E5FF]'
-                  : 'bg-gradient-to-r from-[#2563EB] via-[#00E5FF] to-[#00FF9C]'
+                  ? 'bg-gradient-to-r from-emerald-400 to-sky-400'
+                  : 'bg-gradient-to-r from-slate-400 via-slate-100 to-sky-400'
               }`}
             />
           </div>
