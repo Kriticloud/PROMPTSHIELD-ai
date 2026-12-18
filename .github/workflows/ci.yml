@@ -48,7 +48,7 @@ jobs:
           cache: 'npm'
 
       - name: Clean install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Audit production dependencies (non-blocking advisory)
         run: npm audit --omit=dev --audit-level=high || true
@@ -71,7 +71,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Run TypeScript strict typecheck
         run: npm run lint
@@ -94,7 +94,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Run shared security engine tests
         run: npx tsx --test src/shared/security.test.ts
@@ -123,7 +123,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Clean previous build & run Vite production build
         run: |
