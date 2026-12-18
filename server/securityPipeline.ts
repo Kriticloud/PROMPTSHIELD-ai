@@ -45,6 +45,47 @@ export interface AnalysisPipelineOutput {
   normalizedPrompt: NormalizedPrompt;
 }
 
+type SemanticCallResult = Awaited<ReturnType<typeof analyzeSemanticWithGemini>>;
+
+const HOT_CACHE_MAX_ENTRIES = 512;
+const hotAnalysisCache = new WeakMap<PromptShieldStore, Map<string, SecurityAnalysisResult>>();
+const inFlightSemanticAnalyses = new WeakMap<PromptShieldStore, Map<string, Promise<SemanticCallResult>>>();
+
+function getHotCacheForStore(targetStore: PromptShieldStore): Map<string, SecurityAnalysisResult> {
+  let cache = hotAnalysisCache.get(targetStore);
+  if (!cache) {
+    cache = new Map<string, SecurityAnalysisResult>();
+    hotAnalysisCache.set(targetStore, cache);
+  }
+  return cache;
+}
+
+function setHotCacheEntry(
+  targetStore: PromptShieldStore,
+  cacheKey: string,
+  analysis: SecurityAnalysisResult,
+): void {
+  const cache = getHotCacheForStore(targetStore);
+  if (cache.has(cacheKey)) {
+    cache.delete(cacheKey);
+  } else if (cache.size >= HOT_CACHE_MAX_ENTRIES) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey) cache.delete(oldestKey);
+  }
+  cache.set(cacheKey, analysis);
+}
+
+function getInFlightForStore(
+  targetStore: PromptShieldStore,
+): Map<string, Promise<SemanticCallResult>> {
+  let map = inFlightSemanticAnalyses.get(targetStore);
+  if (!map) {
+    map = new Map<string, Promise<SemanticCallResult>>();
+    inFlightSemanticAnalyses.set(targetStore, map);
+  }
+  return map;
+}
+
 function buildAnalysisCacheKey(normalized: string, policy: SecurityPolicySettings): string {
   return crypto
     .createHash('sha256')
@@ -78,9 +119,18 @@ export async function runSecurityAnalysisPipeline(
 
   const start = performance.now();
 
-  // Least-token optimization 1: Check SQLite prompt cache first (0 LLM tokens)
+  // Least-token optimization 1: Check in-memory hot cache, then SQLite prompt cache (0 LLM tokens)
   const cacheKey = buildAnalysisCacheKey(normalizedPrompt.normalized, policy);
-  const cached = targetStore.getCachedAnalysis(cacheKey);
+  const hotCache = getHotCacheForStore(targetStore);
+  let cached: SecurityAnalysisResult | null | undefined = !params.requireAi
+    ? hotCache.get(cacheKey)
+    : undefined;
+  if (!cached && !params.requireAi) {
+    cached = targetStore.getCachedAnalysis(cacheKey);
+    if (cached) {
+      setHotCacheEntry(targetStore, cacheKey, cached);
+    }
+  }
 
   // Step 1: Independent deterministic analysis on raw + normalized input
   const deterministic = analyzeDeterministic(normalizedPrompt, policy);
@@ -120,20 +170,41 @@ export async function runSecurityAnalysisPipeline(
       aiProvider: resolveAiProviderMode(deps.config),
     };
     targetStore.setCachedAnalysis(cacheKey, policy.policyVersion, policy.modelName, analysis);
+    setHotCacheEntry(targetStore, cacheKey, analysis);
   } else {
     try {
-      const { semantic, providerMode } = await analyzeSemanticWithGemini(
-        normalizedPrompt.normalized,
-        policy,
-        deps.geminiClientFactory,
-        deps.config,
-      );
+      const invokeSemantic = () =>
+        analyzeSemanticWithGemini(
+          normalizedPrompt.normalized,
+          policy,
+          deps.geminiClientFactory,
+          deps.config,
+        );
+
+      let semanticPromise: Promise<SemanticCallResult>;
+      if (!params.requireAi) {
+        const inFlight = getInFlightForStore(targetStore);
+        const existing = inFlight.get(cacheKey);
+        if (existing) {
+          semanticPromise = existing;
+        } else {
+          semanticPromise = invokeSemantic().finally(() => {
+            inFlight.delete(cacheKey);
+          });
+          inFlight.set(cacheKey, semanticPromise);
+        }
+      } else {
+        semanticPromise = invokeSemantic();
+      }
+
+      const { semantic, providerMode } = await semanticPromise;
       const hybrid = computeHybridRisk(deterministic, semantic, policy);
       analysis = {
         ...enforceSecurityPolicy(hybrid, policy, 'HYBRID_AI_DETERMINISTIC'),
         aiProvider: providerMode,
       };
       targetStore.setCachedAnalysis(cacheKey, policy.policyVersion, policy.modelName, analysis);
+      setHotCacheEntry(targetStore, cacheKey, analysis);
     } catch (err) {
       if (params.requireAi) {
         throw err;

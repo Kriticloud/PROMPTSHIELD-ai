@@ -57,14 +57,15 @@ flowchart LR
 <details open>
 <summary><strong>Click to expand the 4 Token-Saving Mechanisms in the Codebase</strong></summary>
 
-1. **Tier 1 — SHA-256 Policy-Aware SQLite Cache (`0 LLM Tokens`)**
+1. **Tier 1 — In-Memory Hot Cache + SHA-256 Policy-Aware SQLite Cache (`0 LLM Tokens`)**
    - `buildAnalysisCacheKey()` hashes `(normalizedPrompt, policyVersion, modelName, strictMode, enabledCategories)`.
-   - Repeated or identical prompts resolve directly from SQLite without touching the Gemini API.
+   - Hot prompts resolve in sub-millisecond time from the per-store in-memory LRU cache (`512` entries), backed by SQLite persistence, and concurrent identical uncached requests are coalesced via single-flight deduplication.
+   - `GoogleGenAI` client instances are pooled per `(apiKey, timeoutMs)` with an `8s` default gateway timeout, `5s` per-attempt cap, and fast failover (`3.5s` threshold on `gemini-4-hydrogen`) to `gemini-3.5-flash-lite` for low-latency inspection.
 2. **Tier 2 — Deterministic High-Confidence Short-Circuit (`0 LLM Tokens`)**
-   - `analyzeDeterministic()` scans both raw and decoded/normalized text for high-severity signatures (instruction overrides, jailbreaks, prompt extraction, encoded payloads).
+   - `analyzeDeterministic()` scans both raw and decoded/normalized text (including Base64 and zero-width obfuscation) for high-severity signatures across 8 attack classes—including instruction overrides, jailbreaks, overt theft/exploit requests, prompt extraction, and encoded payloads.
    - If `deterministicScore >= policy.highRiskThreshold` and `highRiskAction === 'BLOCK'`, it blocks immediately as `DETERMINISTIC_ONLY`—consuming **zero LLM tokens**.
 3. **Tier 3 — Compact System Prompt & `gemini-3.5-flash-lite` (`Minimal Tokens`)**
-   - Defaults to `gemini-3.5-flash-lite` with `thinkingLevel: 'low'`, a concise `ANALYSIS_SYSTEM_INSTRUCTION`, and a strict JSON response schema (`ANALYSIS_RESPONSE_SCHEMA`).
+   - Defaults to `gemini-3.5-flash-lite` with `thinkingLevel: 'low'`, a concise `ANALYSIS_SYSTEM_INSTRUCTION` (sub-12-word explanations), and a streamlined JSON response schema (`ANALYSIS_RESPONSE_SCHEMA`).
 4. **Built-In `MOCK_DEV` Mode (`0 API Cost` in Dev & Testing)**
    - When `GEMINI_MODE="auto"` (default) and no `GEMINI_API_KEY` is configured—or when `GEMINI_MODE="mock"`—the built-in deterministic mock provider runs the full UI, API Playground, and 18-case benchmark suite at **zero API cost**.
 
@@ -79,9 +80,10 @@ flowchart LR
     <td width="50%" valign="top">
       <h3>🧱 Border-Wall Defense UI</h3>
       <ul>
-        <li><strong>Light Perimeter Theme:</strong> High-contrast daylight slate &amp; frosted-glass HUD panels.</li>
-        <li><strong>Non-Blocking Motion Graphics:</strong> Lightweight HTML5 Canvas &amp; SVG border wall deflecting incoming threat tracers without blocking workflow.</li>
-        <li><strong>7 Command Sectors:</strong> Overview, AI Threat Scanner, Threat Intelligence, Investigation History, Model Analytics, API Playground, and Settings.</li>
+        <li><strong>Dark &amp; Light Perimeter Theme:</strong> Complete dark/light mode toggle persisted in <code>localStorage</code> with high-contrast HUD panels, collapsible sidebar, and colorful category-coded navigation icons.</li>
+        <li><strong>Click-to-Open 3D Vault Security Gate:</strong> Two-door animated launch overlay with rotating hexagonal lock, sweeping perimeter scanlines, circuit-trace motion graphics, and Web Audio vault SFX with mute control.</li>
+        <li><strong>Real-Time 3D Firewall Visualization:</strong> Interactive Three.js / React Three Fiber WebGL perimeter shield with GLSL Fresnel shaders, live packet deflection (<code>live</code>, <code>safe</code>, <code>attack</code>, and <code>explode</code> layer modes), and OrbitControls.</li>
+        <li><strong>7 Responsive Command Sectors:</strong> Overview, AI Threat Scanner, Threat Intelligence, Investigation History, Model Analytics, API Playground, and Settings—with responsive wrapped tables on all viewports.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -114,6 +116,22 @@ flowchart LR
 
 ---
 
+## 🏗️ Core Application Architecture
+
+<details open>
+<summary><strong>4-Layer Full-Stack Architecture (All Components Live &amp; Functional)</strong></summary>
+
+| Layer | Technologies &amp; Modules | Responsibilities |
+| :--- | :--- | :--- |
+| **Presentation &amp; 3D HUD** | React 19, TypeScript, Tailwind CSS v4, Motion, Recharts, Three.js (`@react-three/fiber`, `@react-three/drei`) | 7 interactive command sectors, dark/light theme, collapsible sidebar, click-to-open 3D Vault Gate with Web Audio SFX, and real-time 3D WebGL Firewall packet simulation (`src/three/`). |
+| **API Gateway &amp; Security** | Express (`server.ts`), `server/middleware.ts`, `server/validation.ts` | REST endpoints (`/api/v1/security/*`, `/api/v1/firewall/*`, `/api/v1/analytics/*`, `/api/v1/settings`, `/api/v1/evaluations`), security headers, CORS, rate limiting (`429` + `Retry-After`), and salted admin passcode auth. |
+| **Inspection &amp; Risk Engine** | `server/securityPipeline.ts`, `server/deterministicDetector.ts`, `server/geminiAnalyzer.ts` | 3-tier least-token pipeline (512-entry LRU + SQLite SHA-256 cache → deterministic regex/obfuscation scanner → XML-fenced Gemini analyzer with `MOCK_DEV` fallback), hybrid risk scoring, and PII/secret redaction. |
+| **Persistence &amp; Evaluation** | Node SQLite (`server/store.ts`), `server/analyticsService.ts`, `server/evaluationService.ts` | Persistent scan dossiers, policy configuration, audit events, and an 18-case labeled ground-truth benchmark suite computing Accuracy, Precision, Recall, F1, FPR, and FNR. |
+
+</details>
+
+---
+
 ## 🧭 Command Center Sectors (Interactive Overview)
 
 <details>
@@ -122,7 +140,7 @@ flowchart LR
 | Sector | Route / Page | What It Does |
 | :--- | :--- | :--- |
 | **01** | **Overview** | Real-time KPI strip, threat activity timeline, category breakdown, recent events, and system health. |
-| **02** | **AI Threat Scanner** | Single-prompt deep inspection + Safe vs. Malicious side-by-side comparison with token highlighting. |
+| **02** | **AI Threat Scanner** | Single-prompt deep inspection + Safe vs. Malicious side-by-side comparison with token highlighting and real-time per-request latency (live stopwatch + server/RTT breakdown). |
 | **03** | **Threat Intelligence** | Attack taxonomy, severity distribution, top matched signatures, and searchable threat feed. |
 | **04** | **Investigation History** | Full forensic audit log with search, category/severity/decision filters, sorting, and JSON dossier drawer. |
 | **05** | **Model Analytics** | Empirical 18-case ground-truth evaluation runner, confusion matrix, and operational latency charts. |
@@ -200,8 +218,9 @@ Content-Type: application/json
 
 ### Verification Commands
 ```bash
-npm run lint                                # TypeScript type check (tsc --noEmit)
-npm run build                               # Vite production bundle
-npx tsx --test src/shared/security.test.ts  # Security engine unit tests
-npx tsx --test server/backend.test.ts       # Backend pipeline & API tests
+npm run lint                                       # TypeScript type check (tsc --noEmit)
+npm run build                                      # Vite production bundle
+npx tsx --test src/shared/security.test.ts         # Security engine unit tests
+npx tsx --test server/backend.test.ts              # Backend pipeline & API tests
+npx tsx --test src/three/firewallSimulation.test.ts # 3D firewall simulation tests
 ```

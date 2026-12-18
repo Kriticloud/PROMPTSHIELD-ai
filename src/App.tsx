@@ -26,12 +26,10 @@ import {
   type SystemHealthStatus,
 } from './shared/security';
 import { AdminAuthModal } from './components/AdminAuthModal';
-import { CyberAudioControl } from './components/CyberAudioControl';
 import { InvestigationDrawer } from './components/InvestigationDrawer';
+import { SecurityGate } from './components/SecurityGate';
 import { Sidebar, type NavRoute } from './components/Sidebar';
 import { Topbar } from './components/Topbar';
-import { VaultLaunchGate } from './components/VaultLaunchGate';
-import { CyberAudioProvider, useCyberAudio } from './hooks/useCyberAudio';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -40,11 +38,41 @@ import { ScannerPage } from './pages/ScannerPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ThreatIntelligencePage } from './pages/ThreatIntelligencePage';
 
-function PromptShieldWorkspace() {
-  const { playSfx } = useCyberAudio();
-  const [vaultOpen, setVaultOpen] = useState(true);
+export default function App() {
+  const [showGate, setShowGate] = useState(true);
   const [activeRoute, setActiveRoute] = useState<NavRoute>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('promptshield_sidebar_collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    try {
+      return localStorage.getItem('promptshield_theme') === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('promptshield_theme', theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('promptshield_sidebar_collapsed', String(sidebarCollapsed));
+    } catch {
+      // ignore storage errors
+    }
+  }, [sidebarCollapsed]);
 
   const [scans, setScans] = useState<ScanRecord[]>([]);
   const [settings, setSettings] = useState<SecurityPolicySettings>(DEFAULT_POLICY_SETTINGS);
@@ -86,6 +114,12 @@ function PromptShieldWorkspace() {
     void refreshData();
   }, [refreshData]);
 
+  useEffect(() => {
+    if (!showGate) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, [showGate, activeRoute]);
+
   const runWithAdminAuth = useCallback(async (action: () => Promise<void>) => {
     if (!hasAdminSessionToken()) {
       return new Promise<void>((resolve, reject) => {
@@ -106,29 +140,14 @@ function PromptShieldWorkspace() {
     }
   }, []);
 
-  const handleScanCreated = useCallback(
-    (newScan: ScanRecord) => {
-      setScans((prev) => {
-        const exists = prev.some((s) => s.id === newScan.id);
-        if (exists) return prev;
-        return [newScan, ...prev];
-      });
-
-      if (newScan.analysis.decision === 'BLOCK' || newScan.analysis.riskLevel === 'HIGH') {
-        playSfx('breach');
-      } else if (
-        newScan.analysis.decision === 'REVIEW' ||
-        newScan.analysis.riskLevel === 'MEDIUM'
-      ) {
-        playSfx('threat');
-      } else if (newScan.source !== 'comparison') {
-        playSfx('firewall');
-      }
-
-      void fetchHealth().then(setHealth).catch(() => null);
-    },
-    [playSfx],
-  );
+  const handleScanCreated = useCallback((newScan: ScanRecord) => {
+    setScans((prev) => {
+      const exists = prev.some((s) => s.id === newScan.id);
+      if (exists) return prev;
+      return [newScan, ...prev];
+    });
+    void fetchHealth().then(setHealth).catch(() => null);
+  }, []);
 
   const handleDeleteScan = useCallback(
     async (id: string) => {
@@ -154,42 +173,39 @@ function PromptShieldWorkspace() {
     await runWithAdminAuth(async () => {
       const nextScans = await resetDemoScansRequest();
       setScans(nextScans);
-      playSfx('firewall');
       void fetchHealth().then(setHealth).catch(() => null);
     });
-  }, [playSfx, runWithAdminAuth]);
+  }, [runWithAdminAuth]);
 
   const handleSaveSettings = useCallback(
     async (patch: Partial<SecurityPolicySettings>) => {
       await runWithAdminAuth(async () => {
         const updated = await updateSettingsRequest(patch);
         setSettings(updated);
-        playSfx('firewall');
         void fetchHealth().then(setHealth).catch(() => null);
       });
     },
-    [playSfx, runWithAdminAuth],
+    [runWithAdminAuth],
   );
 
   const handleRunEvaluation = useCallback(
     async (onProgress?: (completed: number, total: number) => void) => {
       const run = await runEvaluationRequest(evalCaseIds, onProgress);
       setEvaluations((prev) => [run, ...prev]);
-      playSfx('firewall');
     },
-    [evalCaseIds, playSfx],
+    [evalCaseIds],
   );
 
   return (
-    <div className="min-h-screen flex ps-snakeskin-canvas text-zinc-100 relative overflow-x-clip">
-      {vaultOpen && (
-        <VaultLaunchGate
-          open={vaultOpen}
-          onEntered={() => {
-            setVaultOpen(false);
-            playSfx('firewall');
-          }}
-        />
+    <div
+      className="ps-app-shell min-h-screen flex bg-[#060a12] text-slate-100 relative overflow-x-clip"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 75% 42% at 55% 0%, rgba(212, 175, 106, 0.065) 0%, rgba(37, 99, 235, 0.045) 45%, transparent 78%)',
+      }}
+    >
+      {showGate && (
+        <SecurityGate holdDurationMs={2400} onComplete={() => setShowGate(false)} />
       )}
 
       <Sidebar
@@ -198,15 +214,16 @@ function PromptShieldWorkspace() {
         settings={settings}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
+        collapsed={sidebarCollapsed}
         onReplayVault={() => {
           window.scrollTo({ top: 0, behavior: 'auto' });
-          setVaultOpen(true);
+          setShowGate(true);
         }}
       />
 
       <div
-        className={`flex-1 min-w-0 flex flex-col relative z-10 transition-transform duration-700 ease-out ${
-          vaultOpen ? 'scale-[0.97]' : 'scale-100'
+        className={`flex-1 min-w-0 flex flex-col relative z-10 transition-opacity duration-700 ease-out ${
+          showGate ? 'opacity-20' : 'opacity-100'
         }`}
       >
         <Topbar
@@ -214,12 +231,16 @@ function PromptShieldWorkspace() {
           settings={settings}
           health={health}
           scans={scans}
+          theme={theme}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+          onToggleSidebar={() => setSidebarCollapsed((c) => !c)}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onNavigate={setActiveRoute}
           onInspectScan={setInspectedScan}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-20 sm:pb-24 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto min-w-0 overflow-x-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeRoute}
@@ -234,6 +255,7 @@ function PromptShieldWorkspace() {
                   settings={settings}
                   health={health}
                   loading={loading}
+                  defer3D={showGate}
                   onNavigate={setActiveRoute}
                   onInspectScan={setInspectedScan}
                   onClearDemo={handleClearDemo}
@@ -293,8 +315,6 @@ function PromptShieldWorkspace() {
         </main>
       </div>
 
-      <CyberAudioControl />
-
       <InvestigationDrawer
         scan={inspectedScan}
         settings={settings}
@@ -313,7 +333,6 @@ function PromptShieldWorkspace() {
           }
         }}
         onAuthenticated={async () => {
-          playSfx('auth');
           setAdminModalOpen(false);
           const pending = pendingAdminRequest;
           setPendingAdminRequest(null);
@@ -327,13 +346,5 @@ function PromptShieldWorkspace() {
         }}
       />
     </div>
-  );
-}
-
-export default function App() {
-  return (
-    <CyberAudioProvider>
-      <PromptShieldWorkspace />
-    </CyberAudioProvider>
   );
 }

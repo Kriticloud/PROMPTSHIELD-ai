@@ -47,7 +47,7 @@ export function loadServerConfig(): ServerConfig {
   const geminiTimeoutMs =
     Number.isFinite(rawTimeout) && rawTimeout >= 3000 && rawTimeout <= 90000
       ? Math.round(rawTimeout)
-      : 35000;
+      : 8000;
 
   const envModel = (process.env.GEMINI_MODEL || '').trim();
   const defaultModel: AllowedGeminiModel = ALLOWED_GEMINI_MODELS.has(

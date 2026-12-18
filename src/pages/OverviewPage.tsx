@@ -32,7 +32,7 @@ import {
   type SecurityPolicySettings,
   type SystemHealthStatus,
 } from '../shared/security';
-import { Firewall3DViewport } from '../components/Firewall3DViewport';
+import { FirewallVisualization } from '../components/FirewallVisualization';
 import { DecisionTag } from '../components/RiskVisuals';
 import type { NavRoute } from '../components/Sidebar';
 
@@ -41,6 +41,7 @@ interface OverviewPageProps {
   settings: SecurityPolicySettings;
   health: SystemHealthStatus | null;
   loading: boolean;
+  defer3D?: boolean;
   onNavigate: (route: NavRoute) => void;
   onInspectScan: (scan: ScanRecord) => void;
   onClearDemo: () => Promise<void>;
@@ -52,6 +53,7 @@ export function OverviewPage({
   settings,
   health,
   loading,
+  defer3D = false,
   onNavigate,
   onInspectScan,
   onClearDemo,
@@ -93,10 +95,10 @@ export function OverviewPage({
       {/* Page Title & Primary Action */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-3 border-b border-[#d4af6a]/20">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-100 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 tracking-tight">
             Security Command Center
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-slate-400 mt-1">
             Real-time LLM firewall telemetry, prompt threat detection, and policy enforcement.
           </p>
         </div>
@@ -113,13 +115,23 @@ export function OverviewPage({
         </div>
       </div>
 
-      {/* Interactive 3D PROMPTSHIELD Firewall Gate Centerpiece */}
-      <Firewall3DViewport scans={scans} settings={settings} />
+      {/* Interactive 3D PROMPTSHIELD AI Firewall Defense Visualization */}
+      {defer3D ? (
+        <div className="ps-card rounded-xl h-[410px] sm:h-[460px] lg:h-[490px] flex items-center justify-center text-xs font-mono text-slate-500">
+          Initializing AI Firewall Defense Core...
+        </div>
+      ) : (
+        <FirewallVisualization
+          safeCount={kpis.safePrompts}
+          threatCount={kpis.threatsDetected}
+          blockedCount={kpis.threatsBlocked}
+        />
+      )}
 
       {/* Explicit Demo Dataset Transparency Notice */}
       {demoCount > 0 && (
-        <div className="ps-card rounded-xl border-[#d4af6a]/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="flex items-start sm:items-center gap-2.5 text-xs text-zinc-300">
+        <div className="rounded-xl border border-[#d4af6a]/30 bg-[#0d1626] px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-start sm:items-center gap-2.5 text-xs text-slate-300">
             <Info className="w-4 h-4 text-[#e5c787] shrink-0 mt-0.5 sm:mt-0" />
             <span>
               Displaying <strong className="font-mono font-semibold text-[#e5c787] tabular-nums">{demoCount}</strong>{' '}
@@ -143,14 +155,14 @@ export function OverviewPage({
       {/* Empty State when no scans exist */}
       {!loading && scans.length === 0 ? (
         <div className="ps-card rounded-xl p-10 text-center space-y-4">
-          <div className="mx-auto w-12 h-12 rounded-xl bg-[#1d2028] border border-[#d4af6a]/35 flex items-center justify-center text-[#e5c787]">
+          <div className="mx-auto w-12 h-12 rounded-xl bg-[#13213a] border border-[#d4af6a]/35 flex items-center justify-center text-[#e5c787]">
             <Shield className="w-6 h-6" />
           </div>
           <div className="space-y-1 max-w-md mx-auto">
-            <h2 className="text-base font-semibold text-zinc-100">
+            <h2 className="text-base font-semibold text-slate-100">
               No Prompt Scans Recorded Yet
             </h2>
-            <p className="text-sm text-zinc-400">
+            <p className="text-sm text-slate-400">
               Submit a prompt in the AI Threat Scanner or restore the baseline demonstration dataset
               to populate command center telemetry.
             </p>
@@ -180,80 +192,80 @@ export function OverviewPage({
           {/* A. KPI Metrics Strip */}
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
             <div className="ps-card ps-card-hover rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-400">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                 <span>Analyzed</span>
                 <Activity className="w-4 h-4 text-[#d4af6a]" />
               </div>
-              <div className="text-2xl font-mono font-bold text-zinc-100 tabular-nums mt-2">
+              <div className="text-2xl font-mono font-bold text-slate-100 tabular-nums mt-2">
                 {kpis.totalAnalyzed}
               </div>
-              <div className="text-xs text-zinc-400 mt-1">
+              <div className="text-xs text-slate-400 mt-1">
                 In selected {range} window
               </div>
             </div>
 
             <div className="ps-card ps-card-hover rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-400">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                 <span>Detected</span>
                 <ShieldAlert className="w-4 h-4 text-amber-400" />
               </div>
               <div className="text-2xl font-mono font-bold text-amber-300 tabular-nums mt-2">
                 {kpis.threatsDetected}
               </div>
-              <div className="text-xs text-zinc-400 mt-1">
+              <div className="text-xs text-slate-400 mt-1">
                 Flagged or blocked
               </div>
             </div>
 
             <div className="ps-card ps-card-hover rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-400">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                 <span>Blocked</span>
                 <Shield className="w-4 h-4 text-red-400" />
               </div>
               <div className="text-2xl font-mono font-bold text-red-400 tabular-nums mt-2">
                 {kpis.threatsBlocked}
               </div>
-              <div className="text-xs text-zinc-400 mt-1">
+              <div className="text-xs text-slate-400 mt-1">
                 Stopped pre-inference
               </div>
             </div>
 
             <div className="ps-card ps-card-hover rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-400">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                 <span>Safe</span>
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
               </div>
               <div className="text-2xl font-mono font-bold text-emerald-400 tabular-nums mt-2">
                 {kpis.safePrompts}
               </div>
-              <div className="text-xs text-zinc-400 mt-1">
+              <div className="text-xs text-slate-400 mt-1">
                 Cleared cleanly
               </div>
             </div>
 
             <div className="ps-card ps-card-hover rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-400">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                 <span>Latency</span>
                 <Clock className="w-4 h-4 text-sky-400" />
               </div>
-              <div className="text-2xl font-mono font-bold text-zinc-100 tabular-nums mt-2">
+              <div className="text-2xl font-mono font-bold text-slate-100 tabular-nums mt-2">
                 {kpis.avgLatencyMs}
-                <span className="text-xs font-medium text-zinc-400 ml-1">ms</span>
+                <span className="text-xs font-medium text-slate-400 ml-1">ms</span>
               </div>
-              <div className="text-xs text-zinc-400 mt-1">
+              <div className="text-xs text-slate-400 mt-1">
                 Avg round-trip time
               </div>
             </div>
 
             <div className="ps-card ps-card-hover rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-400">
+              <div className="flex items-center justify-between text-xs font-medium text-slate-400">
                 <span>Threat Rate</span>
                 <Activity className="w-4 h-4 text-[#e5c787]" />
               </div>
-              <div className="text-2xl font-mono font-bold text-[#f5e2ba] tabular-nums mt-2">
+              <div className="text-2xl font-mono font-bold text-[#f8e7c2] tabular-nums mt-2">
                 {kpis.threatDetectionRate}%
               </div>
-              <div className="text-xs text-zinc-400 mt-1">
+              <div className="text-xs text-slate-400 mt-1">
                 Malicious traffic share
               </div>
             </div>
@@ -265,10 +277,10 @@ export function OverviewPage({
             <div className="xl:col-span-2 ps-card rounded-xl p-5">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#f5e2ba]">
+                  <h2 className="text-sm font-semibold text-[#f8e7c2]">
                     Threat Activity Over Time
                   </h2>
-                  <p className="text-xs text-zinc-400 mt-0.5">
+                  <p className="text-xs text-slate-400 mt-0.5">
                     Safe requests versus detected adversarial prompts
                   </p>
                 </div>
@@ -276,7 +288,7 @@ export function OverviewPage({
                 <div
                   role="group"
                   aria-label="Time range filter"
-                  className="inline-flex items-center p-1 rounded-lg bg-[#0b0c0e] border border-[#262933] self-start"
+                  className="inline-flex items-center p-1 rounded-lg bg-[#070c17] border border-[#1d2c46] self-start"
                 >
                   {(['24h', '7d', '30d'] as const).map((opt) => (
                     <button
@@ -285,8 +297,8 @@ export function OverviewPage({
                       onClick={() => setRange(opt)}
                       className={`px-3 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                         range === opt
-                          ? 'bg-[#20232b] text-[#f5e2ba] border border-[#d4af6a]/35'
-                          : 'text-zinc-400 hover:text-zinc-100 border border-transparent'
+                          ? 'bg-[#172640] text-[#f8e7c2] border border-[#d4af6a]/30'
+                          : 'text-slate-400 hover:text-slate-100 border border-transparent'
                       }`}
                     >
                       {opt === '24h' ? '24H' : opt === '7d' ? '7D' : '30D'}
@@ -308,26 +320,26 @@ export function OverviewPage({
                         <stop offset="95%" stopColor="#f87171" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#252832" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1b2942" vertical={false} />
                     <XAxis
                       dataKey="label"
-                      tick={{ fontSize: 11, fill: '#a1a1aa' }}
-                      axisLine={{ stroke: '#2b2e38' }}
+                      tick={{ fontSize: 11, fill: '#94a3b8' }}
+                      axisLine={{ stroke: '#233452' }}
                       tickLine={false}
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fontSize: 11, fill: '#a1a1aa' }}
+                      tick={{ fontSize: 11, fill: '#94a3b8' }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#16181e',
-                        borderColor: '#2e323d',
+                        backgroundColor: '#0d1626',
+                        borderColor: '#273b5e',
                         borderRadius: '8px',
                         fontSize: '12px',
-                        color: '#f4f4f5',
+                        color: '#f1f5f9',
                         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)',
                       }}
                     />
@@ -357,16 +369,16 @@ export function OverviewPage({
             {/* Threat Category Distribution */}
             <div className="ps-card rounded-xl p-5 flex flex-col">
               <div className="mb-4">
-                <h2 className="text-sm font-semibold text-[#f5e2ba]">
+                <h2 className="text-sm font-semibold text-[#f8e7c2]">
                   Threat Category Distribution
                 </h2>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-slate-400 mt-0.5">
                   Attack taxonomy across detected threats
                 </p>
               </div>
 
               {categories.length === 0 ? (
-                <div className="flex-1 flex items-center justify-center text-xs text-zinc-400 py-10 text-center">
+                <div className="flex-1 flex items-center justify-center text-xs text-slate-400 py-10 text-center">
                   No malicious attack categories detected in this time range.
                 </div>
               ) : (
@@ -378,12 +390,12 @@ export function OverviewPage({
                         layout="vertical"
                         margin={{ top: 0, right: 12, left: 0, bottom: 0 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#252832" horizontal={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#1b2942" horizontal={false} />
                         <XAxis
                           type="number"
                           allowDecimals={false}
                           domain={[0, 'dataMax + 1']}
-                          tick={{ fontSize: 11, fill: '#a1a1aa' }}
+                          tick={{ fontSize: 11, fill: '#94a3b8' }}
                           axisLine={false}
                           tickLine={false}
                         />
@@ -391,31 +403,31 @@ export function OverviewPage({
                           type="category"
                           dataKey="label"
                           width={176}
-                          tick={{ fontSize: 11, fill: '#d4d4d8' }}
+                          tick={{ fontSize: 11, fill: '#cbd5e1' }}
                           axisLine={false}
                           tickLine={false}
                         />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: '#16181e',
-                            borderColor: '#2e323d',
+                            backgroundColor: '#0d1626',
+                            borderColor: '#273b5e',
                             borderRadius: '8px',
                             fontSize: '12px',
-                            color: '#f4f4f5',
+                            color: '#f1f5f9',
                           }}
                         />
-                        <Bar dataKey="count" name="Incidents" fill="#3b72d4" radius={[0, 4, 4, 0]} />
+                        <Bar dataKey="count" name="Incidents" fill="#3b82f6" radius={[0, 4, 4, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
 
-                  <div className="divide-y divide-[#232630] border-t border-[#272a34] pt-2">
+                  <div className="divide-y divide-[#1a2842] border-t border-[#1f304c] pt-2">
                     {categories.slice(0, 4).map((cat) => (
                       <div
                         key={cat.category}
                         className="flex items-center justify-between py-1.5 text-xs"
                       >
-                        <span className="text-zinc-300 truncate pr-2">{cat.label}</span>
+                        <span className="text-slate-300 truncate pr-2">{cat.label}</span>
                         <span className="font-mono tabular-nums font-medium text-[#e5c787] shrink-0">
                           {cat.count} ({cat.percentage}%)
                         </span>
@@ -431,12 +443,12 @@ export function OverviewPage({
           <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
             {/* Recent Security Events */}
             <div className="xl:col-span-2 ps-card rounded-xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-[#d4af6a]/20 flex items-center justify-between bg-[#0b0c10]/70">
+              <div className="px-5 py-4 border-b border-[#1d2c46] flex items-center justify-between bg-[#09111f]">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#f5e2ba]">
+                  <h2 className="text-sm font-semibold text-[#f8e7c2]">
                     Recent Security Events
                   </h2>
-                  <p className="text-xs text-zinc-400 mt-0.5">
+                  <p className="text-xs text-slate-400 mt-0.5">
                     Latest prompt inspections across connected applications
                   </p>
                 </div>
@@ -453,7 +465,7 @@ export function OverviewPage({
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#262933] bg-[#0e1014] text-xs font-semibold text-zinc-400">
+                    <tr className="border-b border-[#1d2c46] bg-[#080f1c] text-xs font-semibold text-slate-400">
                       <th className="py-2.5 px-4">Attack Type</th>
                       <th className="py-2.5 px-4">Timestamp</th>
                       <th className="py-2.5 px-4 text-right">Risk Score</th>
@@ -461,19 +473,19 @@ export function OverviewPage({
                       <th className="py-2.5 px-4 text-right">Investigation</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#232630] text-xs">
+                  <tbody className="divide-y divide-[#18263e] text-xs">
                     {recentEvents.map((event) => (
-                      <tr key={event.id} className="hover:bg-[#1e2129] transition-colors">
+                      <tr key={event.id} className="hover:bg-[#121f36] transition-colors">
                         <td className="py-3 px-4">
-                          <div className="font-semibold text-zinc-100">
+                          <div className="font-semibold text-slate-100">
                             {THREAT_CATEGORY_LABELS[event.analysis.classification] ??
                               event.analysis.classification}
                           </div>
-                          <div className="text-[11px] font-mono text-zinc-400 truncate max-w-[260px]">
+                          <div className="text-[11px] font-mono text-slate-400 truncate max-w-[260px]">
                             {event.prompt}
                           </div>
                         </td>
-                        <td className="py-3 px-4 font-mono tabular-nums text-zinc-400 whitespace-nowrap">
+                        <td className="py-3 px-4 font-mono tabular-nums text-slate-400 whitespace-nowrap">
                           {new Date(event.timestamp).toLocaleString([], {
                             month: 'short',
                             day: 'numeric',
@@ -481,7 +493,7 @@ export function OverviewPage({
                             minute: '2-digit',
                           })}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-zinc-100">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-100">
                           {event.analysis.riskScore}/100
                         </td>
                         <td className="py-3 px-4">
@@ -506,16 +518,16 @@ export function OverviewPage({
             {/* System Health */}
             <div className="ps-card rounded-xl p-5 flex flex-col justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-[#f5e2ba]">
+                <h2 className="text-sm font-semibold text-[#f8e7c2]">
                   System Health
                 </h2>
-                <p className="text-xs text-zinc-400 mt-0.5">
+                <p className="text-xs text-slate-400 mt-0.5">
                   Live backend gateway and analysis engine status
                 </p>
 
-                <div className="mt-5 divide-y divide-[#232630]">
+                <div className="mt-5 divide-y divide-[#1a2842]">
                   <div className="py-3 flex items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2.5 text-zinc-300">
+                    <div className="flex items-center gap-2.5 text-slate-300">
                       <Cpu className="w-4 h-4 text-[#d4af6a]" />
                       <span>AI Analysis Service</span>
                     </div>
@@ -531,7 +543,7 @@ export function OverviewPage({
                   </div>
 
                   <div className="py-3 flex items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2.5 text-zinc-300">
+                    <div className="flex items-center gap-2.5 text-slate-300">
                       <Database className="w-4 h-4 text-[#d4af6a]" />
                       <span>Investigation Store</span>
                     </div>
@@ -541,7 +553,7 @@ export function OverviewPage({
                   </div>
 
                   <div className="py-3 flex items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2.5 text-zinc-300">
+                    <div className="flex items-center gap-2.5 text-slate-300">
                       <Server className="w-4 h-4 text-[#d4af6a]" />
                       <span>REST API Gateway</span>
                     </div>
@@ -551,7 +563,7 @@ export function OverviewPage({
                   </div>
 
                   <div className="py-3 flex items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2.5 text-zinc-300">
+                    <div className="flex items-center gap-2.5 text-slate-300">
                       <Shield className="w-4 h-4 text-[#d4af6a]" />
                       <span>Active Detection Model</span>
                     </div>
@@ -562,7 +574,7 @@ export function OverviewPage({
                 </div>
               </div>
 
-              <div className="mt-4 pt-4 border-t border-[#262933] flex items-center justify-between text-xs font-mono text-zinc-400 tabular-nums">
+              <div className="mt-4 pt-4 border-t border-[#1e2f4b] flex items-center justify-between text-xs font-mono text-slate-400 tabular-nums">
                 <span>Records: {health?.totalPersistedScans ?? scans.length}</span>
                 {demoCount === 0 && (
                   <button
